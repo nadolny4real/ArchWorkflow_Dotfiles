@@ -31,12 +31,12 @@ exec 9>"$state/install.lock"
 flock -n 9 || exit 1
 python3 tools/sync-configs.py collect --apply
 python3 -m py_compile tools/configurar-ark.py tools/sync-configs.py
-git add -- dotfiles lib packages tests tools install.sh instalar-sway.sh \
+git add -- dotfiles lib packages tests tools install.sh instalar-sway.sh instalar-i3.sh \
     atualizar-dotfiles.sh publicar-dotfiles.sh README.md SWAY.md .gitignore \
     ':!dotfiles/hypr/modules/input.lua' ':!dotfiles/hypr/modules/monitors.local.lua' \
     ':!dotfiles/sway/local.conf' ':!dotfiles/sway/config.d/input.conf'
 # Somente os caminhos portáveis entram no commit; outros arquivos no stage ficam intactos.
-mapfile -d '' -t paths < <(git diff --cached --name-only -z -- dotfiles lib packages tests tools install.sh instalar-sway.sh atualizar-dotfiles.sh publicar-dotfiles.sh README.md SWAY.md .gitignore ':!dotfiles/hypr/modules/input.lua' ':!dotfiles/hypr/modules/monitors.local.lua' ':!dotfiles/sway/local.conf' ':!dotfiles/sway/config.d/input.conf')
+mapfile -d '' -t paths < <(git diff --cached --name-only -z -- dotfiles lib packages tests tools install.sh instalar-sway.sh instalar-i3.sh atualizar-dotfiles.sh publicar-dotfiles.sh README.md SWAY.md .gitignore ':!dotfiles/hypr/modules/input.lua' ':!dotfiles/hypr/modules/monitors.local.lua' ':!dotfiles/sway/local.conf' ':!dotfiles/sway/config.d/input.conf')
 if (( ${#paths[@]} )); then
     git diff --cached --check -- "${paths[@]}"
     git --no-pager diff --cached --stat -- "${paths[@]}"
