@@ -20,7 +20,8 @@
   ],
   "clock": {
     "format": "{:%H:%M}",
-    "tooltip-format": "{:%d/%m/%y}"
+    "tooltip-format": "{:%d/%m/%y}",
+     "on-click": "bash \"${XDG_CONFIG_HOME:-$HOME/.config}/sway/scripts/calendar-popup.sh\""
   },
   "pulseaudio": {
     "format": "  {volume}%",
