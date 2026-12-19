@@ -36,3 +36,4 @@ ttf-jetbrains-mono-nerd
 papirus-icon-theme
 gsettings-desktop-schemas
 xorg-xwayland
+pcmanfm-qt
