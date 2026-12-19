@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import random
+import shutil
 import subprocess
 import sys
 import time
@@ -22,6 +23,75 @@ def command(text):
         raise RuntimeError(str(responses))
 
 
+def pcmanfm_desktop_running():
+    return subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "pcmanfm-qt"],
+                          capture_output=True).returncode == 0
+
+
+def pcmanfm_desktop_managed():
+    # Managed when pcmanfm-qt desktop is running, or when user desktop config exists
+    # (avoids boot race with swaybg).
+    if pcmanfm_desktop_running():
+        return True
+    conf = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "pcmanfm-qt/desktop.conf"
+    return conf.exists() and shutil.which("pcmanfm-qt") is not None
+
+
+def set_bg_solid(color):
+    # Avoid spawning swaybg when pcmanfm-qt desktop is managing the desktop.
+    if pcmanfm_desktop_managed():
+        subprocess.run(["killall", "swaybg"], capture_output=True)
+        conf = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "pcmanfm-qt/desktop.conf"
+        conf.parent.mkdir(parents=True, exist_ok=True)
+        if conf.exists():
+            txt = conf.read_text()
+        else:
+            txt = "[Desktop]\nDesktopFolder=" + str(Path.home() / "Área de trabalho") + "\n"
+        import re as _re
+        if "BgColor=" in txt:
+            txt = _re.sub(r"BgColor=.*", f"BgColor={color}", txt)
+        else:
+            txt += f"\nBgColor={color}\n"
+        if "WallpaperMode=" in txt:
+            txt = _re.sub(r"WallpaperMode=.*", "WallpaperMode=color", txt)
+        else:
+            txt += "WallpaperMode=color\n"
+        if "Wallpaper=" in txt:
+            txt = _re.sub(r"Wallpaper=.*", "Wallpaper=", txt)
+        else:
+            txt += "Wallpaper=\n"
+        conf.write_text(txt)
+        # Best-effort apply to running desktop (if any). Config is the source of truth.
+        subprocess.run(["pcmanfm-qt", "--set-wallpaper", "", "--wallpaper-mode=color"], capture_output=True)
+        return
+    command(f"output * bg {color} solid_color")
+
+
+def set_bg_image(path):
+    if pcmanfm_desktop_managed():
+        subprocess.run(["killall", "swaybg"], capture_output=True)
+        conf = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "pcmanfm-qt/desktop.conf"
+        conf.parent.mkdir(parents=True, exist_ok=True)
+        if conf.exists():
+            txt = conf.read_text()
+        else:
+            txt = "[Desktop]\nDesktopFolder=" + str(Path.home() / "Área de trabalho") + "\n"
+        import re as _re
+        if "WallpaperMode=" in txt:
+            txt = _re.sub(r"WallpaperMode=.*", "WallpaperMode=fit", txt)
+        else:
+            txt += "WallpaperMode=fit\n"
+        if "Wallpaper=" in txt:
+            txt = _re.sub(r"Wallpaper=.*", f"Wallpaper={path}", txt)
+        else:
+            txt += f"Wallpaper={path}\n"
+        conf.write_text(txt)
+        # Apply to running instance (best-effort); config is source of truth.
+        subprocess.run(["pcmanfm-qt", "--set-wallpaper", path, "--wallpaper-mode=fit"], capture_output=True)
+        return
+    command(f"output * bg {json.dumps(path)} fill")
+
+
 def theme_and_images():
     theme = (ROOT / "current-theme").read_text().strip()
     if theme not in ("nord", "gruvbox", "catppuccin", "solitude"):
@@ -36,7 +106,7 @@ def change(action, selected=None, selected_theme=None):
         fcntl.flock(lock, fcntl.LOCK_EX)
         state = json.loads(STATE.read_text()) if STATE.exists() else {"enabled": False, "themes": {}}
         if action == "--disable":
-            command("output * bg #000000 solid_color")
+            set_bg_solid("#000000")
             state["enabled"] = False
         else:
             if action == "auto" and not state["enabled"]:
@@ -62,7 +132,7 @@ def change(action, selected=None, selected_theme=None):
             else:
                 index = (current + 1) % len(order)
             # Um caminho enviado por IPC é escapado como string JSON.
-            command(f"output * bg {json.dumps(order[index])} fill")
+            set_bg_image(order[index])
             state["themes"][theme] = {"order": order, "current": order[index]}
             state["enabled"] = True
         temporary = STATE.with_suffix(".next")
