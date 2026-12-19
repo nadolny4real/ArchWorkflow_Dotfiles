@@ -11,6 +11,7 @@
   ],
   "modules-right": [
     "pulseaudio",
+    "custom/brightness",
     "network",
     "bluetooth",
     "battery",
@@ -29,6 +30,16 @@
     "on-click": "pavucontrol",
     "on-scroll-up": "swayosd-client --output-volume raise --max-volume 100 || wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
     "on-scroll-down": "swayosd-client --output-volume lower || wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+  },
+  "custom/brightness": {
+    "exec": "bash \"${XDG_CONFIG_HOME:-$HOME/.config}/sway/waybar/scripts/ddc-brightness.sh\" get",
+    "return-type": "json",
+    "interval": 30,
+    "signal": 8,
+    "format": "  {}",
+    "on-scroll-up": "bash \"${XDG_CONFIG_HOME:-$HOME/.config}/sway/waybar/scripts/ddc-brightness.sh\" up; pkill -RTMIN+8 waybar",
+    "on-scroll-down": "bash \"${XDG_CONFIG_HOME:-$HOME/.config}/sway/waybar/scripts/ddc-brightness.sh\" down; pkill -RTMIN+8 waybar",
+    "tooltip": true
   },
   "network": {
     "format-wifi": "   {essid}",
