@@ -5,13 +5,18 @@
 
 * {
     font-family: "JetBrainsMono Nerd Font", monospace;
-    font-size: 12px;
+    font-size: 11px;
     min-height: 0;
+    border: none;
+    box-shadow: none;
 }
 
 window#waybar {
-    background: @base;
-    color: @text;
+    background: alpha(#7a7a7a, 0.45);
+    background-color: alpha(#7a7a7a, 0.45);
+    color: #ffffff;
+    border: none;
+    box-shadow: none;
 }
 
 .modules-left,
@@ -20,8 +25,8 @@ window#waybar {
     background: transparent;
     border: 0;
     box-shadow: none;
-    margin: 3px 6px;
-    padding: 2px 5px;
+    margin: 2px 4px;
+    padding: 0 4px;
 }
 
 #workspaces button {
@@ -29,27 +34,27 @@ window#waybar {
     border: 0;
     border-radius: 8px;
     box-shadow: none;
-    color: @text;
-    min-width: 16px;
-    padding: 0 6px;
+    color: #ffffff;
+    min-width: 14px;
+    padding: 0 5px;
     text-shadow: none;
 }
 
 #workspaces button:hover {
-    background: @surface;
+    background: alpha(#ffffff, 0.12);
 }
 
 #workspaces button.focused {
     background: transparent;
-    color: @accent;
+    color: #ffffff;
     font-weight: bold;
 }
 
 #clock {
-    color: @accent;
-    font-size: 16px;
+    color: #ffffff;
+    font-size: 13px;
     font-weight: 800;
-    padding: 0 9px;
+    padding: 0 8px;
 }
 
 #pulseaudio,
@@ -59,20 +64,21 @@ window#waybar {
 #tray,
 #custom-notifications,
 #custom-power {
-    padding: 0 7px;
+    color: #ffffff;
+    padding: 0 6px;
 }
 
 #pulseaudio.muted,
 #network.disconnected,
 #bluetooth.off,
 #bluetooth.disabled {
-    color: mix(@text, @base, 0.35);
+    color: alpha(#ffffff, 0.55);
 }
 
 #bluetooth.connected,
 #custom-notifications,
 #custom-power {
-    color: @accent;
+    color: #ffffff;
 }
 
 tooltip {
