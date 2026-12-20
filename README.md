@@ -36,16 +36,24 @@ Se baixou um ZIP, extraia e abra o terminal na pasta que contém `install.sh`. O
 
 ## Instalar
 
+> Fluxo simplificado: **`install.sh`** faz a instalação inicial. Depois disso, o dia a dia é com **`dot update`** (e `dot apply` quando quiser sincronizar configs do repo).
+
 Veja o plano primeiro. O modo de simulação lista os pacotes e destinos.
 
 ```bash
 bash install.sh --dry-run
 ```
 
-Execute a instalação.
+Execute a instalação (Hyprland, padrão).
 
 ```bash
 bash install.sh
+```
+
+Para instalar/aplicar a sessão Sway pelo mesmo entrypoint:
+
+```bash
+bash install.sh --desktop sway
 ```
 
 O script atualiza o Arch antes de instalar novos pacotes. Se a atualização falhar, ele aproveita os pacotes que já existiam e registra os que ficaram faltando. A falha de uma etapa pula as dependentes e permite continuar com as independentes. Se a autorização do sudo expirar, ele pede a senha novamente no terminal.
@@ -84,7 +92,7 @@ Os plugins e ferramentas do Neovim são baixados na primeira abertura. Para C/C+
 ### Sway e i3 (estado atual)
 
 - **Sway**: possui dotfiles próprios em `dotfiles/sway/` (Waybar, Rofi, scripts, portais, tema), lista de pacotes em `packages/sway.txt` e guia em `SWAY.md`. O sync (`tools/sync-configs.py`) valida a config com `sway --validate` antes de aplicar.
-- **i3**: sessão mínima em X11 via `instalar-i3.sh` (script autônomo), com foco em simplicidade (sem compositor/efeitos).
+- **i3**: sessão mínima em X11 via `tools/instalar-i3.sh` (script autônomo), com foco em simplicidade (sem compositor/efeitos).
 
 ## Atalhos
 
