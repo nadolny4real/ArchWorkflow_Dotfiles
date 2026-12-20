@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Neovim (Kitty)
+Name=Neovim
 Comment=Editar código no Neovim
-Exec=kitty nvim -- %F
+Exec=kitty --app-id kitty-nvim --title Neovim nvim -- %F
 Icon=nvim
 Terminal=false
 Categories=Development;TextEditor;
