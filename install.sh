@@ -82,6 +82,7 @@ run_step neovim-config "${neovim_dependencies[*]}" install_neovim_config "$neovi
 run_step hyprsunset-config 'pacote-hyprsunset' install_hyprland_dotfiles "$config_dir" \
     hypr/hyprsunset.conf
 run_step desktop-config 'hyprland-versao pacote-waybar pacote-rofi pacote-swaync pacote-kitty pacote-fish' install_desktop_dotfiles "$config_dir"
+run_step dot-comando desktop-config install_dot_command
 run_step wallpaper-pack 'pacote-git' install_wallpaper_pack "$wallpaper_url" "$wallpaper_dir"
 run_step wallpaper-config 'pacote-hyprpaper wallpaper-pack' install_hyprland_dotfiles "$config_dir" \
     hypr/scripts/wallpaper.sh hypr/hyprpaper.conf

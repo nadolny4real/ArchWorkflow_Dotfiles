@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Comando de conveniência do ArchHypr Dotfiles.
+# Uso: dot update
+set -euo pipefail
+
+repo_default="$HOME/ArchHypr_Dotfiles"
+repo="${DOTFILES_REPO:-$repo_default}"
+
+usage() {
+    cat <<'EOF'
+Uso: dot <comando>
+
+Comandos:
+  update   Atualiza o repositório (pull fast-forward) e instala pacotes
+           faltantes declarados no repo. Não aplica nem substitui configs locais.
+  help     Mostra esta ajuda.
+EOF
+}
+
+resolve_repo() {
+    # Se este script está dentro de um clone do repo, prefira esse clone.
+    local self
+    self=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P 2>/dev/null) || true
+    if [[ -n "${self:-}" && -f "$self/atualizar-dotfiles.sh" && -d "$self/.git" ]]; then
+        repo="$self"
+        return 0
+    fi
+    if [[ -d "$repo/.git" ]]; then
+        return 0
+    fi
+    printf 'Repositório não encontrado em %s\n' "$repo" >&2
+    printf 'Defina DOTFILES_REPO ou clone em ~/ArchHypr_Dotfiles.\n' >&2
+    return 1
+}
+
+require_user() {
+    if (( EUID == 0 )) || ! command -v pacman >/dev/null; then
+        printf 'Execute como usuário comum no Arch.\n' >&2
+        return 1
+    fi
+}
+
+cmd_update() {
+    require_user
+    resolve_repo
+
+    printf '==> Repositório: %s\n' "$repo"
+    if ! git -C "$repo" diff --quiet --ignore-submodules -- || ! git -C "$repo" diff --cached --quiet --ignore-submodules --; then
+        printf 'Aviso: há alterações locais no repositório; o pull será tentado em modo fast-forward.\n' >&2
+    fi
+
+    local branch remote
+    branch=$(git -C "$repo" branch --show-current 2>/dev/null || true)
+    if [[ -z "$branch" ]]; then
+        printf 'Não foi possível detectar a branch atual.\n' >&2
+        return 1
+    fi
+    remote=$(git -C "$repo" config --get "branch.${branch}.remote" 2>/dev/null || echo origin)
+
+    printf '==> Atualizando %s (%s)...\n' "$branch" "$remote"
+    git -C "$repo" pull --ff-only "$remote" "$branch"
+
+    printf '==> Verificando pacotes declarados pelo repo...\n'
+    local work
+    work=$(mktemp -d)
+    trap 'rm -rf -- "$work"' RETURN
+
+    python3 "$repo/tools/sync-configs.py" packages --desktop auto > "$work/packages"
+    pacman -Qq > "$work/installed"
+
+    local missing=() package
+    while IFS= read -r package; do
+        [[ -n "$package" ]] || continue
+        if ! grep -Fxq "$package" "$work/installed"; then
+            missing+=("$package")
+            printf '[PACOTE AUSENTE] %s\n' "$package"
+        fi
+    done < "$work/packages"
+
+    if (( ${#missing[@]} )); then
+        printf '==> Instalando pacotes ausentes...\n'
+        sudo pacman -Syu --needed -- "${missing[@]}"
+        pacman -Q -- "${missing[@]}" >/dev/null
+    else
+        printf '==> Nenhum pacote ausente.\n'
+    fi
+
+    # Mantém o comando instalado/atualizado, sem tocar em configs locais.
+    install_self
+
+    printf '==> Atualização concluída. Configurações locais não foram alteradas.\n'
+}
+
+install_self() {
+    local bin="${XDG_BIN_HOME:-$HOME/.local/bin}"
+    local target="$bin/dot"
+    local source="$repo/dot"
+    mkdir -p -- "$bin" || return 0
+    if [[ ! -f "$source" ]]; then
+        return 0
+    fi
+    if [[ -L "$target" ]]; then
+        local current
+        current=$(readlink -f -- "$target" 2>/dev/null || true)
+        if [[ "$current" == "$(readlink -f -- "$source")" ]]; then
+            return 0
+        fi
+    fi
+    if install -m 755 -- "$source" "$target"; then
+        printf '==> Comando instalado em %s\n' "$target"
+        case ":${PATH}:" in
+            *:"$bin":*) ;;
+            *) printf 'Aviso: %s não está no PATH desta sessão.\n' "$bin" >&2 ;;
+        esac
+    else
+        printf 'Aviso: não foi possível instalar %s\n' "$target" >&2
+    fi
+}
+
+case "${1:-help}" in
+    update) shift; cmd_update "$@" ;;
+    help|-h|--help) usage ;;
+    *)
+        printf 'Comando desconhecido: %s\n\n' "$1" >&2
+        usage >&2
+        exit 2
+        ;;
+esac

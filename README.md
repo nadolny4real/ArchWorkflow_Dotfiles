@@ -1,8 +1,18 @@
 # ArchHypr Dotfiles
 
-Rice para Arch Linux x86_64 com Hyprland **0.57 ou superior**, iniciado a partir do perfil padrão. O instalador aplica os dotfiles, instala os programas e habilita o SDDM Astronaut com o tema Japanese Aesthetic.
+Rice para Arch Linux x86_64, com foco em **Hyprland** (sessão principal) e suporte adicional a **Sway** e um perfil mínimo de **i3 (X11)**. O instalador aplica os dotfiles, instala os programas e habilita o SDDM Astronaut com o tema Japanese Aesthetic.
 
 Este repo reproduz o ambiente gráfico sobre um Arch já instalado; não instala nem clona o sistema operacional, partições, bootloader, drivers, contas ou dados pessoais. O suporte declarado é Arch Linux x86_64, com rede, sudo e sessão de usuário funcional.
+
+## Ambientes gráficos
+
+| Sessão | Status | Como instalar/atualizar | Observações |
+|---|---|---|---|
+| Hyprland | Principal (fluxo completo do `install.sh`) | `bash install.sh` | Requer Hyprland 0.57+ (Lua). Inclui Waybar, Rofi, Kitty, SwayNC, Hyprlock/idle/sunset, tema, wallpapers e SDDM. |
+| Sway | Suportado (config versionada + sync) | `bash instalar-sway.sh` (clone local) ou `bash atualizar-dotfiles.sh --desktop sway --apply` | Usa os pacotes de `packages/sway.txt` + `neovim.txt`, valida com `sway --validate` antes de aplicar. Mantém configs locais de teclado/monitor (`sway/local.conf`, `sway/config.d/input.conf`). |
+| i3 (X11) | Perfil mínimo/alternativo | `bash instalar-i3.sh` | Sem compositor/blur/animações/wallpaper; i3bar+i3status, dunst, clipmenu, i3lock, xss-lock, maim. Script separado (não faz parte do `install.sh` do Hyprland). |
+
+Os scripts de atualização (`dot update` / `atualizar-dotfiles.sh`) detectam a sessão alvo (`--desktop auto|hyprland|sway|both`) para selecionar os pacotes/configs corretos.
 
 A revisão automatizada cobre instalação limpa e reexecução com comandos simulados. A validação de login pelo SDDM, renderização, teclas físicas e desbloqueio precisa ser feita numa sessão Arch. O relatório atual, com resultados e limitações, está em [REVISAO.md](REVISAO.md).
 
@@ -46,7 +56,7 @@ A configuração principal só é publicada quando seus scripts e comandos essen
 
 Leia o relatório antes de aceitar o reinício. A opção de reiniciar só aparece quando não há etapas falhas ou puladas. O padrão do prompt é **não**. No SDDM, escolha a sessão **Hyprland**.
 
-## O que fica configurado
+## O que fica configurado (Hyprland / fluxo principal)
 
 | Componente | Resultado |
 |---|---|
@@ -56,7 +66,7 @@ Leia o relatório antes de aceitar o reinício. A opção de reiniciar só apare
 | Kitty | Janela flutuante centralizada, abas arredondadas, Fish e fundo translúcido |
 | Thunar | Miniaturas, temas GTK e pastas Papirus que acompanham a paleta |
 | Neovim | Clone do Neovim-IDE e associação dos arquivos de código ao Neovim dentro do Kitty |
-| Fish | Sugestões e autocomplete, com a saudação oculta |
+| Fish | Sugestões e autocomplete, com a saudação oculta; função `dot` para atualização rápida |
 | SwayNC | Notificações e histórico acessíveis pela Waybar |
 | Wallpaper | Pack clonado, fila embaralhada e avanço automático a cada hora |
 | Hyprlock | Super + L e bloqueio antes da suspensão, com o wallpaper ativo |
@@ -65,10 +75,16 @@ Leia o relatório antes de aceitar o reinício. A opção de reiniciar só apare
 | SDDM | Japanese Aesthetic com `613342.jpg` e textos brancos |
 | Integração | Agente Polkit iniciado com a sessão, portais GTK/Hyprland e áudio PipeWire |
 | Programas | Firefox padrão, Discord, Obsidian, OpenCode, CMake, Flatpak e YTMDesktop |
+| Comando `dot` | `dot update` para pull + instalação de pacotes faltantes (sem aplicar configs locais) |
 
 A instalação inclui o Nordic via HTTPS. Gruvbox, Catppuccin e Solitude usam temas GTK gerados pelas mesmas paletas do rice. A preferência `prefer-dark` é aplicada no login e na troca de tema. Temas escolhidos dentro dos próprios aplicativos podem sobrepor a preferência do sistema.
 
 Os plugins e ferramentas do Neovim são baixados na primeira abertura. Para C/C++, o projeto prepara GCC, Make, CMake, Ninja, LazyGit para a interface Git do editor e as dependências de instalação de ferramentas do Mason. JavaScript, TypeScript, Java, Ruby e Rust no runner exigem seus respectivos runtimes, que não fazem parte desta lista de pacotes. Os plugins externos não têm versões congeladas neste repo: novas instalações podem baixar revisões diferentes.
+
+### Sway e i3 (estado atual)
+
+- **Sway**: possui dotfiles próprios em `dotfiles/sway/` (Waybar, Rofi, scripts, portais, tema), lista de pacotes em `packages/sway.txt` e guia em `SWAY.md`. O sync (`tools/sync-configs.py`) valida a config com `sway --validate` antes de aplicar.
+- **i3**: sessão mínima em X11 via `instalar-i3.sh` (script autônomo), com foco em simplicidade (sem compositor/efeitos).
 
 ## Atalhos
 
@@ -270,21 +286,85 @@ Os testes precisam de Bash, Git, Python, Lua e utilitários básicos. Se faltar 
 
 | Caminho | Responsabilidade |
 |---|---|
-| `install.sh` | Ordem e dependências das etapas |
-| `packages/*.txt` | Programas instalados pelo pacman |
+| `install.sh` | Ordem e dependências das etapas (Hyprland) |
+| `instalar-sway.sh` / `instalar-i3.sh` | Instaladores/atalhos para Sway e i3 |
+| `atualizar-dotfiles.sh` | Atualiza repo/pacotes e aplica configs (com ou sem `--apply`) |
+| `dot` | Comando rápido de update (pull + pacotes faltantes, sem aplicar configs) |
+| `packages/*.txt` | Programas instalados pelo pacman (`desktop`, `sway`, `neovim`) |
 | `lib/steps.sh` | Status, logs e backup dos dotfiles |
 | `lib/integration.sh` | Nordic, associações de arquivos, miniaturas e GTK |
-| `dotfiles/hypr/modules/` | Aparência, atalhos, entrada e início da sessão |
+| `dotfiles/hypr/modules/` | Aparência, atalhos, entrada e início da sessão (Hyprland) |
+| `dotfiles/sway/` | Configuração da sessão Sway |
 | `dotfiles/hypr/themes/` | Paleta base e cores ANSI |
+| `tools/sync-configs.py` | Coleta/aplica dotfiles e calcula pacotes por sessão |
 | `tests/` | Regressões e instalação simulada |
 
 Após alterar os arquivos, rode os testes, revise `git diff` e faça o commit. Confirme na sessão real o recurso alterado antes de reproduzir a instalação em outra máquina.
 
+## Atualização rápida (`dot update`)
+
+O repo inclui o comando `dot` para manter a instalação atualizada sem mexer nas suas configs locais.
+
+```bash
+dot update
+```
+
+O que ele faz:
+
+- dá `git pull --ff-only` no repositório (branch atual/remoto configurado);
+- detecta pacotes faltantes declarados pelo repo (`packages/*.txt`, conforme a sessão detectada: Hyprland/Sway/auto);
+- instala apenas o que falta com `sudo pacman -Syu --needed -- <pacotes>`;
+- atualiza o próprio comando em `~/.local/bin/dot` (quando o clone local tem o script).
+
+O que ele **não** faz:
+
+- não aplica `sync-configs.py apply`;
+- não copia/substitui dotfiles em `~/.config` nem `~/.local/share`;
+- não sobrescreve ajustes locais (teclado/monitores, temas gerados localmente, etc.).
+
+Isso torna o `dot update` seguro para usar como “update do dotfiles” no dia a dia. Para sincronizar configs do repo para a máquina (com backup), use o fluxo de `atualizar-dotfiles.sh --apply` descrito abaixo.
+
+### Como fazer funcionar em um PC que está algumas versões atrás
+
+Se esse PC ainda não tem o comando `dot` instalado, faça um pull manual uma vez e rode o instalador (ou instale o script):
+
+```bash
+cd ~/ArchHypr_Dotfiles
+git pull --ff-only
+bash install.sh
+```
+
+Alternativa (sem rodar o instalador completo), apenas para habilitar o comando:
+
+```bash
+cd ~/ArchHypr_Dotfiles
+git pull --ff-only
+install -m 755 ./dot ~/.local/bin/dot
+mkdir -p ~/.config/fish/functions
+install -m 644 ./dotfiles/fish/functions/dot.fish ~/.config/fish/functions/dot.fish
+```
+
+Depois disso, abra um novo terminal (ou `exec fish`) e use:
+
+```bash
+dot update
+```
+
+Observações:
+
+- `~/.local/bin` precisa estar no `PATH` (o script avisa se não estiver).
+- se o clone não estiver em `~/ArchHypr_Dotfiles`, defina `DOTFILES_REPO=/caminho/do/clone`.
+- se houver mudanças locais no clone, o `dot update` não força merge: ele tenta fast-forward e falha com a mensagem do Git se não for possível.
+
 ## Sincronizar Hyprland, Sway e Ark entre máquinas
+
+Este fluxo é para **publicar/aplicar configurações** (dotfiles) entre máquinas. Ele é diferente do `dot update`.
+
+### Publicar (máquina de origem)
 
 No computador com as alterações, execute a prévia e publique por SSH.
 
-```fish
+```bash
 cd ~/ArchHypr_Dotfiles
 bash publicar-dotfiles.sh
 bash publicar-dotfiles.sh --publish
@@ -292,23 +372,28 @@ bash publicar-dotfiles.sh --publish
 
 O publicador coleta as configurações do Hyprland e do Sway presentes na máquina,
 incluindo Waybar, Rofi, Kitty, scripts, paletas e regras flutuantes.
-Também coleta margens, fontes e bordas reconhecidas de sway/local.conf para
-sway/config.d/preferences.conf. Teclado e monitores locais são preservados.
+Também coleta margens, fontes e bordas reconhecidas de `sway/local.conf` para
+`sway/config.d/preferences.conf`. Teclado e monitores locais são preservados.
 Arquivos temporários do Neovim, históricos do Ark e filas de wallpapers ficam fora da coleta.
-O helper tools/configurar-ark.py recria o desktop do Ark, Qt e KDE na máquina de destino.
+O helper `tools/configurar-ark.py` recria o desktop do Ark, Qt e KDE na máquina de destino.
 
-Na outra máquina, baixe a main e aplique.
+### Aplicar (outra máquina)
 
-```fish
+Na outra máquina, baixe a main e aplique (com backup automático).
+
+```bash
 cd ~/ArchHypr_Dotfiles
 bash atualizar-dotfiles.sh
 bash atualizar-dotfiles.sh --apply
 ```
 
-A detecção automática atualiza as sessões que já têm arquivos de configuração.
+- sem `--apply`: apenas prévia (mostra o que mudaria/instalaria).
+- com `--apply`: instala pacotes faltantes e aplica configs.
+
+A detecção automática (`--desktop auto`) atualiza as sessões que já têm arquivos de configuração.
 Para instalar o Sway pela primeira vez na outra máquina, use:
 
-```fish
+```bash
 bash atualizar-dotfiles.sh --desktop sway --apply
 ```
 
@@ -316,14 +401,16 @@ Esse comando instala os pacotes do Sway e do Ark e configura a sessão.
 Para aplicar a configuração do clone atual, antes de publicar, use
 `bash atualizar-dotfiles.sh --local --apply`.
 Os arquivos são montados numa pasta temporária. Com Sway selecionado,
-o instalador executa sway --validate antes de publicar a configuração.
+o instalador executa `sway --validate` antes de publicar a configuração.
 Os arquivos substituídos e as configurações Qt/KDE ficam em
-~/.local/state/rice-arch/atualizacao-XXXXXX.
+`~/.local/state/rice-arch/atualizacao-XXXXXX`.
 
 O helper do Ark gera as cores com base no tema escolhido na máquina.
 Os aplicativos Qt/KDE do usuário podem refletir as mesmas cores.
 Reabra o Ark após atualizar. Reinicie a sessão para carregar scripts que já
 estavam executando em segundo plano.
 
-O script antigo em Downloads contém a implementação anterior. Para usar estes
-recursos, execute os scripts da raiz do clone ou copie as versões novas para Downloads.
+> Observação: `instalar-sway.sh` é um atalho para `bash atualizar-dotfiles.sh --local --desktop sway --apply`.
+
+O script antigo em `Downloads` contém a implementação anterior. Para usar estes
+recursos, execute os scripts da raiz do clone.

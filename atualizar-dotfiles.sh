@@ -49,6 +49,13 @@ if "$apply"; then
         pacman -Q -- "${missing[@]}" >/dev/null
     fi
     python3 "$repo/tools/sync-configs.py" apply --desktop "$desktop" --apply
+    # Instala/atualiza o comando de conveniência sem tocar configs locais.
+    bin="${XDG_BIN_HOME:-$HOME/.local/bin}"
+    mkdir -p -- "$bin"
+    if [[ -f "$repo/dot" ]]; then
+        install -m 755 -- "$repo/dot" "$bin/dot"
+        printf 'Comando dot instalado em %s/dot\n' "$bin"
+    fi
 else
     python3 "$repo/tools/sync-configs.py" apply --desktop "$desktop"
     printf 'Prévia concluída. Use --apply para aplicar.\n'

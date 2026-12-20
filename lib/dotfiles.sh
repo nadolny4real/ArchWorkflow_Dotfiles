@@ -22,7 +22,7 @@ install_desktop_dotfiles() {
         hypr/themes/nord hypr/themes/gruvbox hypr/themes/catppuccin hypr/themes/solitude \
         hypr/scripts/theme.sh hypr/scripts/power-menu.sh \
         hypr/scripts/gtk-theme.sh \
-        fish/conf.d/rice-arch.fish \
+        fish/conf.d/rice-arch.fish fish/functions/dot.fish \
         waybar/config.jsonc waybar/style.css swaync/style.css rofi/config.rasi kitty/kitty.conf; then
         changed=0
     else
@@ -47,4 +47,13 @@ install_desktop_dotfiles() {
         fi
     done
     XDG_CONFIG_HOME="$root" bash "$root/hypr/scripts/theme.sh" "$theme" --offline
+}
+
+install_dot_command() {
+    local bin="${XDG_BIN_HOME:-$HOME/.local/bin}" target="$bin/dot"
+    mkdir -p -- "$bin" || return 1
+    if [[ -f "$target" ]] && cmp -s -- "$project_dir/dot" "$target"; then
+        return 10
+    fi
+    install -m 755 -- "$project_dir/dot" "$target" || return 1
 }
