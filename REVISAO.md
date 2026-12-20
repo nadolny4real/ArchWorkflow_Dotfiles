@@ -1,13 +1,13 @@
 ---
 layout: default
-title: Revisão — ArchHypr Dotfiles
+title: Revisão — dotctl
 description: Relatório de revisão
 permalink: /REVISAO.md
 ---
 
 # Auditoria de portabilidade — 7 de novembro de 2026
 
-Base auditada: `efe9fd2`, no clone local `ArchHypr_Dotfiles`. A árvore estava limpa antes do trabalho. Este relatório substitui a revisão antiga do ZIP, preservada no histórico Git.
+Base auditada: `efe9fd2`, no clone local `dotctl`. A árvore estava limpa antes do trabalho. Este relatório substitui a revisão antiga do ZIP, preservada no histórico Git.
 
 ## Parecer
 

@@ -1,6 +1,6 @@
 ---
 layout: default
-title: ArchHypr Dotfiles
+title: dotctl
 description: Rice para Arch Linux com Hyprland, Sway e i3
 ---
 

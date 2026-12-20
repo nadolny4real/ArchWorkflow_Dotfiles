@@ -1,4 +1,4 @@
-# ArchHypr Dotfiles
+# dotctl
 
 <img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/b6433a88-1a10-4f8f-ad78-e642ad4c0126" />
 
@@ -7,7 +7,7 @@ Instala dotfiles, pacotes e configura o **SDDM Astronaut** (tema Japanese Aesthe
 
 > **Nota:** este repositório **não** instala o sistema operacional, partições, bootloader, drivers, contas ou dados pessoais. Ele assume um Arch funcional, com rede, `sudo` e sessão de usuário.
 
-**Repositório:** [nadolny4real/ArchWorkflow_Dotfiles](https://github.com/nadolny4real/ArchWorkflow_Dotfiles)
+**Repositório:** [nadolny4real/dotctl](https://github.com/nadolny4real/dotctl)
 
 ---
 
@@ -54,8 +54,8 @@ sudo -v
 
 ```bash
 sudo pacman -Syu --needed git
-git clone https://github.com/NadolnyJoao/ArchHypr_Dotfiles.git
-cd ArchHypr_Dotfiles
+git clone https://github.com/nadolny4real/dotctl.git
+cd dotctl
 ```
 
 > Se baixou um ZIP, extraia e abra o terminal na pasta que contém `install.sh`.
@@ -263,7 +263,7 @@ Use `dot check` antes para ver a prévia.
 Faça isso **uma vez** (não mexe nas configs locais):
 
 ```bash
-cd ~/ArchHypr_Dotfiles
+cd ~/dotctl
 git pull --ff-only
 install -m 755 ./dot ~/.local/bin/dot
 mkdir -p ~/.config/fish/functions
@@ -278,7 +278,7 @@ dot update
 
 Observações:
 - `~/.local/bin` precisa estar no `PATH` (o script avisa se não estiver).
-- Se o clone não estiver em `~/ArchHypr_Dotfiles`, defina `DOTFILES_REPO=/caminho/do/clone`.
+- Se o clone não estiver em `~/dotctl`, defina `DOTFILES_REPO=/caminho/do/clone`.
 - Se houver mudanças locais no clone, o `dot update` não força merge (tenta fast-forward e falha com a mensagem do Git se não for possível).
 
 ---
@@ -420,5 +420,5 @@ Após alterar os arquivos: rode os testes, revise `git diff` e faça o commit. C
 ---
 
 <p align="center">
-  Feito para uso pessoal no Arch Linux · <a href="https://github.com/nadolny4real/ArchWorkflow_Dotfiles">GitHub</a>
+  Feito para uso pessoal no Arch Linux · <a href="https://github.com/nadolny4real/dotctl">GitHub</a>
 </p>

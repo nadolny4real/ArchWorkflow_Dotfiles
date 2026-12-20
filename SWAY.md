@@ -1,11 +1,11 @@
 ---
 layout: default
-title: Sway — ArchHypr Dotfiles
+title: Sway — dotctl
 description: Guia da sessão Sway
 permalink: /SWAY.md
 ---
 
-# Sway no ArchHypr_Dotfiles
+# Sway no dotctl
 
 [← Voltar ao início](README.md)
 
@@ -15,7 +15,7 @@ permalink: /SWAY.md
 Execute como usuário comum em um Arch com acesso à internet e sudo:
 
 ```bash
-cd ~/ArchHypr_Dotfiles
+cd ~/dotctl
 bash install.sh --desktop sway
 # ou (se o repo/comando já estiver instalado)
 dot apply --desktop sway
