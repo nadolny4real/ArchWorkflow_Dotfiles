@@ -1,0 +1,20 @@
+---
+---
+
+@import "{{ site.theme }}";
+
+/* Evita distorção de imagens com width/height fixos (ex.: screenshot no README) */
+.main-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Screenshot/hero do topo */
+.main-content h1 + p > img,
+.main-content h1 + img,
+.main-content > p:first-of-type > img {
+  display: block;
+  margin: 0.5rem auto 1rem;
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
