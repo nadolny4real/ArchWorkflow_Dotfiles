@@ -1,5 +1,7 @@
 # ArchHypr Dotfiles
 
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/b6433a88-1a10-4f8f-ad78-e642ad4c0126" />
+
 Rice para **Arch Linux x86_64** com foco em **Hyprland** (sessão principal), suporte a **Sway** e um perfil mínimo de **i3 (X11)**.  
 Instala dotfiles, pacotes e configura o **SDDM Astronaut** (tema Japanese Aesthetic) para reproduzir o ambiente gráfico em um Arch já instalado.
 
