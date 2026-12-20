@@ -1,3 +1,9 @@
+---
+layout: default
+title: Revisão — ArchHypr Dotfiles
+description: Relatório de revisão automatizada e limitações
+---
+
 # Auditoria de portabilidade — 7 de novembro de 2026
 
 Base auditada: `efe9fd2`, no clone local `ArchHypr_Dotfiles`. A árvore estava limpa antes do trabalho. Este relatório substitui a revisão antiga do ZIP, preservada no histórico Git.

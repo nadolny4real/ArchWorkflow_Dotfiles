@@ -1,4 +1,13 @@
+---
+layout: default
+title: Sway — ArchHypr Dotfiles
+description: Guia de instalação e personalização da sessão Sway
+---
+
 # Sway no ArchHypr_Dotfiles
+
+[← Voltar ao início](README.md)
+
 
 ## Instalar ou atualizar
 
