@@ -28,8 +28,13 @@ def apply(theme, live=True):
     if ansi and len(ansi) != 16:
         raise ValueError("A paleta ANSI precisa de 16 cores")
     css = f"@define-color base #{base};\n@define-color text #{text};\n@define-color accent #{accent};\n"
+    rofi = f"* {{ base: #{base}; text: #{text}; accent: #{accent}; panel: #{base}d6; background-color: transparent; text-color: @text; }}\n"
     write(ROOT / "waybar/colors.css", css)
-    write(ROOT / "rofi/colors.rasi", f"* {{ base: #{base}; text: #{text}; accent: #{accent}; panel: #{base}d6; background-color: transparent; text-color: @text; }}\n")
+    write(ROOT / "rofi/colors.rasi", rofi)
+    # Mantém o Rofi global sincronizado para lançamentos sem -config.
+    global_rofi = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "rofi/colors.rasi"
+    if global_rofi.parent.is_dir():
+        write(global_rofi, rofi)
     kitty = f"background #{base}\nforeground #{text}\nselection_background #{accent}\nselection_foreground #{base}\ncursor #{accent}\n"
     kitty += "".join(f"color{i} #{color}\n" for i, color in enumerate(ansi))
     write(ROOT / "kitty/colors.conf", kitty)
