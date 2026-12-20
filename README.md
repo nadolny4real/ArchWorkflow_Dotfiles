@@ -1,4 +1,4 @@
-# dotctl
+# dotctl - Ambiente linux compacto e funcional
 
 <img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/b6433a88-1a10-4f8f-ad78-e642ad4c0126" />
 
