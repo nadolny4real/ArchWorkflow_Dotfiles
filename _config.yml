@@ -1,5 +1,9 @@
 title: dotctl
-description: Rice para Arch Linux com Hyprland, Sway e i3 — instalador, temas, Waybar, Rofi e mais.
+description: Ambiente Linux compacto e funcional
+hero_image: https://github.com/user-attachments/assets/b6433a88-1a10-4f8f-ad78-e642ad4c0126
+github:
+  repository_url: https://github.com/nadolny4real/dotctl
+  is_project_page: true
 theme: jekyll-theme-cayman
 plugins:
   - jekyll-relative-links
