@@ -3,9 +3,30 @@
 
 @import "{{ site.theme }}";
 
+/* ===== Paleta pastel calma (dark mode mais claro) ===== */
+$bg: #3a444b;
+$bg-soft: #424d55;
+$bg-softer: #48545d;
+$text: #e6ece9;
+$text-muted: #c9d5d0;
+$heading: #eef4f1;
+$accent: #a9cfc2;      /* verde-menta pastel */
+$accent-2: #b9cde0;    /* azul pastel */
+$warm: #ddcfc2;        /* areia suave */
+$border: #56646e;
+$code-bg: #313a41;
+
+body {
+  background-color: $bg;
+  color: $text;
+}
+
 /* ===== Header hero: texto à esquerda, screenshot à direita ===== */
 .page-header {
   padding: 2rem 1rem;
+  color: #f4f8f6;
+  background-color: #7ea9a0;
+  background-image: linear-gradient(120deg, #7ea9a0, #9abbb4 45%, #b4c9c8 100%);
 }
 
 .hero {
@@ -26,11 +47,14 @@
 .hero-text .project-name {
   margin-top: 0;
   margin-bottom: 0.35rem;
+  color: #f7faf8;
+  letter-spacing: 0.01em;
 }
 
 .hero-text .project-tagline {
   margin-bottom: 1.25rem;
-  opacity: 0.92;
+  color: rgba(247, 250, 248, 0.9);
+  opacity: 1;
 }
 
 .hero-media {
@@ -45,9 +69,21 @@
   width: 100%;
   max-width: 560px;
   height: auto;
-  border-radius: 10px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(35, 45, 50, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.btn {
+  color: #f6faf8;
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.btn:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.55);
 }
 
 @media screen and (max-width: 900px) {
@@ -65,10 +101,87 @@
 }
 
 /* ===== Conteúdo ===== */
-/* Evita distorção de imagens com width/height fixos */
+.main-content {
+  color: $text;
+}
+
+.main-content h1,
+.main-content h2,
+.main-content h3,
+.main-content h4,
+.main-content h5,
+.main-content h6 {
+  color: $heading;
+}
+
+.main-content a {
+  color: $accent;
+}
+
+.main-content a:hover {
+  color: lighten($accent, 8%);
+}
+
+.main-content p,
+.main-content li {
+  color: $text;
+}
+
+.main-content blockquote {
+  color: $text-muted;
+  border-left-color: #8fb5aa;
+  background: rgba(143, 181, 170, 0.08);
+  padding: 0.6rem 1rem;
+  border-radius: 0 8px 8px 0;
+}
+
+.main-content hr {
+  background-color: $border;
+  border-bottom-color: $border;
+}
+
+.main-content code {
+  color: #dcebe6;
+  background-color: $code-bg;
+  border: 1px solid #3e4a52;
+  border-radius: 4px;
+}
+
+.main-content pre {
+  color: #dcebe6;
+  background-color: $code-bg;
+  border: 1px solid #3f4b53;
+  border-radius: 10px;
+}
+
+.main-content pre > code {
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+
+.main-content table th,
+.main-content table td {
+  border-color: $border;
+}
+
+.main-content table th {
+  background-color: #3a444c;
+  color: $heading;
+}
+
+.main-content table tr {
+  background-color: $bg;
+}
+
+.main-content table tr:nth-child(2n) {
+  background-color: $bg-soft;
+}
+
 .main-content img {
   max-width: 100%;
   height: auto;
+  border-radius: 8px;
 }
 
 /* Na home do site, evita duplicar título/screenshot (já aparecem no banner).
@@ -78,4 +191,25 @@
 }
 .main-content.home > h1:first-child + p > img:first-child {
   display: none;
+}
+
+/* ===== Footer ===== */
+.site-footer {
+  border-top-color: $border;
+  color: $text-muted;
+}
+
+.site-footer-owner,
+.site-footer-credits {
+  color: $text-muted;
+}
+
+.site-footer a {
+  color: $accent;
+}
+
+/* Seleção suave */
+::selection {
+  background: rgba(169, 207, 194, 0.28);
+  color: #f3f8f6;
 }
