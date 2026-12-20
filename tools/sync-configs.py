@@ -40,6 +40,9 @@ def portable(relative, text):
         text = re.sub(r'(?m)^python3 .* --apply "\$theme"$',
                       'python3 "${XDG_DATA_HOME:-$HOME/.local/share}/rice-ark/configurar-ark.py" --apply "$theme"', text)
         # O helper já sabe qual sessão disparou a atualização de tema.
+    if relative.endswith(".desktop"):
+        # Normaliza caminhos locais absolutos para ícones gerenciados pelo repo.
+        text = re.sub(r'(?m)^Icon=.*/opencodeLogo\.png$', 'Icon=opencode', text)
     return text
 
 
@@ -48,8 +51,13 @@ def collect(apply):
     for relative, destination in files():
         if relative in LOCAL or relative == "sway/config.d/preferences.conf":
             continue
-        source = (DATA if relative.startswith("applications/") else CONFIG) / relative
+        source = (DATA if relative.startswith(("applications/", "icons/")) else CONFIG) / relative
         if not source.is_file() or source.is_symlink():
+            continue
+        if relative.startswith("icons/"):
+            content = source.read_bytes()
+            if destination.read_bytes() != content:
+                changes.append((destination, content))
             continue
         text = portable(relative, source.read_text())
         if destination.read_text() != text:
@@ -111,7 +119,7 @@ def apply_configs(selected, apply):
                 continue
             if not is_sway and relative.startswith("hypr/") and "hypr" not in selected:
                 continue
-            target = (DATA if relative.startswith("applications/") else CONFIG) / relative
+            target = (DATA if relative.startswith(("applications/", "icons/")) else CONFIG) / relative
             if relative in LOCAL and target.exists():
                 print(f"[LOCAL] {target}")
                 continue
@@ -122,7 +130,7 @@ def apply_configs(selected, apply):
                 print(f"[LINK PRESERVADO] {target}")
                 continue
             changes.append((target, content, relative))
-            if not relative.startswith("applications/"):
+            if not relative.startswith(("applications/", "icons/")):
                 staged = stage / relative
                 staged.parent.mkdir(parents=True, exist_ok=True)
                 staged.write_bytes(content)

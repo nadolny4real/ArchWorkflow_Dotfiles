@@ -2,6 +2,7 @@
 Name=OpenCode
 Comment=Agente de programação no terminal
 Exec=kitty --title OpenCode opencode
+Icon=opencode
 Terminal=false
 Type=Application
 Categories=Development;
