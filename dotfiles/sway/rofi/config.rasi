@@ -68,6 +68,17 @@ element alternate normal {
     text-color: @text;
 }
 
+element normal urgent,
+element alternate urgent,
+element normal active,
+element alternate active {
+    background-color: transparent;
+    text-color: @accent;
+}
+
+element selected normal,
+element selected active,
+element selected urgent,
 element selected {
     background-color: @accent;
     text-color: @base;
