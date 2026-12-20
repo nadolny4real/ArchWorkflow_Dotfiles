@@ -4,21 +4,16 @@
 
 Execute como usuário comum em um Arch com acesso à internet e sudo:
 
-```fish
+```bash
 cd ~/ArchHypr_Dotfiles
-bash instalar-sway.sh
+bash install.sh --desktop sway
+# ou (se o repo/comando já estiver instalado)
+dot apply --desktop sway
 ```
 
-Esse comando usa os arquivos do clone atual, instala os pacotes ausentes com
-uma atualização completa do Arch e valida a configuração com `sway --validate`.
-Após concluir, encerre a sessão e escolha **Sway** no SDDM.
-O Hyprland continua disponível.
-
-Para buscar a configuração publicada no GitHub:
-
-```fish
-bash atualizar-dotfiles.sh --desktop sway --apply
-```
+Isso instala os pacotes do Sway declarados pelo repo e aplica as configs
+(valida com `sway --validate` antes de publicar). Após concluir, encerre a
+sessão e escolha **Sway** no SDDM. O Hyprland continua disponível.
 
 ## Personalizar
 

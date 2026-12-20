@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Comando de conveniência do ArchHypr Dotfiles.
-# Uso: dot update
+# Uso: dot <comando> [opções]
 set -euo pipefail
 
 repo_default="$HOME/ArchHypr_Dotfiles"
@@ -8,66 +8,77 @@ repo="${DOTFILES_REPO:-$repo_default}"
 
 usage() {
     cat <<'EOF'
-Uso: dot <comando>
+Uso: dot <comando> [opções]
 
 Comandos:
-  update   Atualiza o repositório (pull fast-forward) e instala pacotes
-           faltantes declarados no repo. Não aplica nem substitui configs locais.
-  help     Mostra esta ajuda.
+  update                  Atualiza o repo (pull fast-forward) e instala pacotes
+                          faltantes. Não aplica/substitui configs locais.
+  apply [--desktop auto|hyprland|sway|both]
+                          Aplica configs do repo nesta máquina (com backup) e
+                          instala pacotes faltantes. Use após revisar a prévia.
+  check [--desktop auto|hyprland|sway|both]
+                          Mostra prévia do que seria aplicado (sem mudanças).
+  publish                 Coleta configs locais no repo, commita e dá push
+                          (fluxo do mantenedor).
+  help                    Mostra esta ajuda.
+
+Opções gerais:
+  --repo <caminho>        Usa outro clone do repo (ou DOTFILES_REPO).
+
+Exemplos:
+  dot update
+  dot check
+  dot apply
+  dot apply --desktop sway
 EOF
 }
 
+log() { printf '==> %s\n' "$*"; }
+warn() { printf 'Aviso: %s\n' "$*" >&2; }
+die() { printf 'Erro: %s\n' "$*" >&2; exit 1; }
+
 resolve_repo() {
-    # Se este script está dentro de um clone do repo, prefira esse clone.
     local self
     self=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P 2>/dev/null) || true
-    if [[ -n "${self:-}" && -f "$self/atualizar-dotfiles.sh" && -d "$self/.git" ]]; then
+    if [[ -n "${self:-}" && -f "$self/tools/sync-configs.py" && -d "$self/.git" ]]; then
         repo="$self"
         return 0
     fi
-    if [[ -d "$repo/.git" ]]; then
-        return 0
-    fi
-    printf 'Repositório não encontrado em %s\n' "$repo" >&2
-    printf 'Defina DOTFILES_REPO ou clone em ~/ArchHypr_Dotfiles.\n' >&2
-    return 1
+    [[ -d "$repo/.git" ]] || die "repositório não encontrado em $repo (defina DOTFILES_REPO ou clone em ~/ArchHypr_Dotfiles)."
 }
 
 require_user() {
     if (( EUID == 0 )) || ! command -v pacman >/dev/null; then
-        printf 'Execute como usuário comum no Arch.\n' >&2
-        return 1
+        die "execute como usuário comum no Arch."
     fi
 }
 
-cmd_update() {
-    require_user
-    resolve_repo
+acquire_lock() {
+    local state=${XDG_STATE_HOME:-$HOME/.local/state}/rice-arch
+    mkdir -p -- "$state"
+    exec 9>"$state/install.lock"
+    flock -n 9 || die "outra instalação/atualização está em andamento."
+}
 
-    printf '==> Repositório: %s\n' "$repo"
+pull_repo() {
     if ! git -C "$repo" diff --quiet --ignore-submodules -- || ! git -C "$repo" diff --cached --quiet --ignore-submodules --; then
-        printf 'Aviso: há alterações locais no repositório; o pull será tentado em modo fast-forward.\n' >&2
+        warn "há alterações locais no repositório; o pull será tentado em modo fast-forward."
     fi
-
     local branch remote
     branch=$(git -C "$repo" branch --show-current 2>/dev/null || true)
-    if [[ -z "$branch" ]]; then
-        printf 'Não foi possível detectar a branch atual.\n' >&2
-        return 1
-    fi
+    [[ -n "$branch" ]] || die "não foi possível detectar a branch atual."
     remote=$(git -C "$repo" config --get "branch.${branch}.remote" 2>/dev/null || echo origin)
-
-    printf '==> Atualizando %s (%s)...\n' "$branch" "$remote"
+    log "Atualizando $branch ($remote)..."
     git -C "$repo" pull --ff-only "$remote" "$branch"
+}
 
-    printf '==> Verificando pacotes declarados pelo repo...\n'
+install_missing_packages() {
+    local desktop=$1
     local work
     work=$(mktemp -d)
     trap 'rm -rf -- "$work"' RETURN
-
-    python3 "$repo/tools/sync-configs.py" packages --desktop auto > "$work/packages"
+    python3 "$repo/tools/sync-configs.py" packages --desktop "$desktop" > "$work/packages"
     pacman -Qq > "$work/installed"
-
     local missing=() package
     while IFS= read -r package; do
         [[ -n "$package" ]] || continue
@@ -76,53 +87,146 @@ cmd_update() {
             printf '[PACOTE AUSENTE] %s\n' "$package"
         fi
     done < "$work/packages"
-
     if (( ${#missing[@]} )); then
-        printf '==> Instalando pacotes ausentes...\n'
+        log "Instalando pacotes ausentes..."
         sudo pacman -Syu --needed -- "${missing[@]}"
         pacman -Q -- "${missing[@]}" >/dev/null
     else
-        printf '==> Nenhum pacote ausente.\n'
+        log "Nenhum pacote ausente."
     fi
-
-    # Mantém o comando instalado/atualizado, sem tocar em configs locais.
-    install_self
-
-    printf '==> Atualização concluída. Configurações locais não foram alteradas.\n'
 }
 
 install_self() {
     local bin="${XDG_BIN_HOME:-$HOME/.local/bin}"
-    local target="$bin/dot"
-    local source="$repo/dot"
+    local target="$bin/dot" source="$repo/dot"
     mkdir -p -- "$bin" || return 0
-    if [[ ! -f "$source" ]]; then
-        return 0
-    fi
-    if [[ -L "$target" ]]; then
-        local current
-        current=$(readlink -f -- "$target" 2>/dev/null || true)
-        if [[ "$current" == "$(readlink -f -- "$source")" ]]; then
-            return 0
-        fi
-    fi
+    [[ -f "$source" ]] || return 0
     if install -m 755 -- "$source" "$target"; then
-        printf '==> Comando instalado em %s\n' "$target"
+        log "Comando instalado em $target"
         case ":${PATH}:" in
             *:"$bin":*) ;;
-            *) printf 'Aviso: %s não está no PATH desta sessão.\n' "$bin" >&2 ;;
+            *) warn "$bin não está no PATH desta sessão." ;;
         esac
     else
-        printf 'Aviso: não foi possível instalar %s\n' "$target" >&2
+        warn "não foi possível instalar $target"
     fi
 }
 
-case "${1:-help}" in
-    update) shift; cmd_update "$@" ;;
+parse_desktop_arg() {
+    desktop=auto
+    while (( $# )); do
+        case "$1" in
+            --desktop)
+                shift
+                desktop=${1:?Use auto, sway, hyprland ou both}
+                ;;
+            --repo)
+                shift
+                repo=${1:?Informe o caminho do repo}
+                ;;
+            *) die "opção desconhecida: $1" ;;
+        esac
+        shift
+    done
+}
+
+cmd_update() {
+    local desktop=auto
+    parse_desktop_arg "$@"
+    require_user
+    resolve_repo
+    log "Repositório: $repo"
+    pull_repo
+    log "Verificando pacotes declarados pelo repo..."
+    install_missing_packages "$desktop"
+    install_self
+    log "Atualização concluída. Configurações locais não foram alteradas."
+}
+
+cmd_apply() {
+    local desktop=auto
+    parse_desktop_arg "$@"
+    require_user
+    resolve_repo
+    acquire_lock
+    log "Repositório: $repo"
+    log "Verificando pacotes declarados pelo repo..."
+    install_missing_packages "$desktop"
+    log "Aplicando configurações (com backup)..."
+    python3 "$repo/tools/sync-configs.py" apply --desktop "$desktop" --apply
+    install_self
+    log "Aplicação concluída. Reinicie a sessão para carregar processos atualizados."
+}
+
+cmd_check() {
+    local desktop=auto
+    parse_desktop_arg "$@"
+    require_user
+    resolve_repo
+    acquire_lock
+    log "Repositório: $repo"
+    log "Prévia de pacotes..."
+    install_missing_packages_preview "$desktop"
+    log "Prévia de configurações (sem aplicar)..."
+    python3 "$repo/tools/sync-configs.py" apply --desktop "$desktop"
+    log "Prévia concluída. Use 'dot apply' para aplicar."
+}
+
+install_missing_packages_preview() {
+    local desktop=$1
+    local work
+    work=$(mktemp -d)
+    trap 'rm -rf -- "$work"' RETURN
+    python3 "$repo/tools/sync-configs.py" packages --desktop "$desktop" > "$work/packages"
+    pacman -Qq > "$work/installed"
+    local package found=0
+    while IFS= read -r package; do
+        [[ -n "$package" ]] || continue
+        if ! grep -Fxq "$package" "$work/installed"; then
+            printf '[PACOTE AUSENTE] %s\n' "$package"
+            found=1
+        fi
+    done < "$work/packages"
+    (( found == 0 )) && log "Nenhum pacote ausente."
+}
+
+cmd_publish() {
+    require_user
+    resolve_repo
+    local remote branch
+    branch=$(git -C "$repo" branch --show-current)
+    [[ "$branch" == "main" ]] || die "use a branch main."
+    remote=${DOTFILES_REMOTE:-git@github.com:NadolnyJoao/ArchHypr_Dotfiles.git}
+    git -C "$repo" fetch --no-tags "$remote" refs/heads/main
+    if ! git -C "$repo" merge-base --is-ancestor FETCH_HEAD HEAD; then
+        die "integre a main remota com 'git rebase FETCH_HEAD' e rode novamente."
+    fi
+    acquire_lock
+    python3 "$repo/tools/sync-configs.py" collect --apply
+    python3 -m py_compile "$repo/tools/configurar-ark.py" "$repo/tools/sync-configs.py"
+    git -C "$repo" add -- dotfiles lib packages tests tools system install.sh dot README.md SWAY.md REVISAO.md .gitignore \
+        ':!dotfiles/hypr/modules/input.lua' ':!dotfiles/hypr/modules/monitors.local.lua' \
+        ':!dotfiles/sway/local.conf' ':!dotfiles/sway/config.d/input.conf'
+    local -a paths
+    mapfile -d '' -t paths < <(git -C "$repo" diff --cached --name-only -z -- dotfiles lib packages tests tools system install.sh dot README.md SWAY.md REVISAO.md .gitignore ':!dotfiles/hypr/modules/input.lua' ':!dotfiles/hypr/modules/monitors.local.lua' ':!dotfiles/sway/local.conf' ':!dotfiles/sway/config.d/input.conf')
+    if (( ${#paths[@]} )); then
+        git -C "$repo" diff --cached --check -- "${paths[@]}"
+        git -C "$repo" --no-pager diff --cached --stat -- "${paths[@]}"
+        local msg=${1:-"Sincroniza dotfiles"}
+        git -C "$repo" commit --only -m "$msg" -- "${paths[@]}"
+    else
+        log "Nada para publicar."
+    fi
+    git -C "$repo" push "$remote" HEAD:refs/heads/main
+}
+
+cmd=${1:-help}
+shift || true
+case "$cmd" in
+    update)  cmd_update "$@" ;;
+    apply)   cmd_apply "$@" ;;
+    check|preview) cmd_check "$@" ;;
+    publish) cmd_publish "$@" ;;
     help|-h|--help) usage ;;
-    *)
-        printf 'Comando desconhecido: %s\n\n' "$1" >&2
-        usage >&2
-        exit 2
-        ;;
+    *) die "comando desconhecido: $cmd (use 'dot help')" ;;
 esac

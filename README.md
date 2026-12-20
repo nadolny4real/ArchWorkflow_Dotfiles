@@ -9,10 +9,10 @@ Este repo reproduz o ambiente gráfico sobre um Arch já instalado; não instala
 | Sessão | Status | Como instalar/atualizar | Observações |
 |---|---|---|---|
 | Hyprland | Principal (fluxo completo do `install.sh`) | `bash install.sh` | Requer Hyprland 0.57+ (Lua). Inclui Waybar, Rofi, Kitty, SwayNC, Hyprlock/idle/sunset, tema, wallpapers e SDDM. |
-| Sway | Suportado (config versionada + sync) | `bash instalar-sway.sh` (clone local) ou `bash atualizar-dotfiles.sh --desktop sway --apply` | Usa os pacotes de `packages/sway.txt` + `neovim.txt`, valida com `sway --validate` antes de aplicar. Mantém configs locais de teclado/monitor (`sway/local.conf`, `sway/config.d/input.conf`). |
-| i3 (X11) | Perfil mínimo/alternativo | `bash instalar-i3.sh` | Sem compositor/blur/animações/wallpaper; i3bar+i3status, dunst, clipmenu, i3lock, xss-lock, maim. Script separado (não faz parte do `install.sh` do Hyprland). |
+| Sway | Suportado (config versionada + sync) | `bash install.sh --desktop sway` (primeira instalação) ou `dot apply --desktop sway` | Usa `packages/sway.txt` + `neovim.txt`, valida com `sway --validate` antes de aplicar. Mantém configs locais de teclado/monitor (`sway/local.conf`, `sway/config.d/input.conf`). |
+| i3 (X11) | Perfil mínimo/alternativo | `bash tools/instalar-i3.sh` | Sem compositor/blur/animações/wallpaper; i3bar+i3status, dunst, clipmenu, i3lock, xss-lock, maim. Script separado. |
 
-Os scripts de atualização (`dot update` / `atualizar-dotfiles.sh`) detectam a sessão alvo (`--desktop auto|hyprland|sway|both`) para selecionar os pacotes/configs corretos.
+O comando `dot` detecta a sessão alvo (`--desktop auto|hyprland|sway|both`) para selecionar os pacotes/configs corretos.
 
 A revisão automatizada cobre instalação limpa e reexecução com comandos simulados. A validação de login pelo SDDM, renderização, teclas físicas e desbloqueio precisa ser feita numa sessão Arch. O relatório atual, com resultados e limitações, está em [REVISAO.md](REVISAO.md).
 
@@ -286,55 +286,49 @@ Os testes precisam de Bash, Git, Python, Lua e utilitários básicos. Se faltar 
 
 | Caminho | Responsabilidade |
 |---|---|
-| `install.sh` | Ordem e dependências das etapas (Hyprland) |
-| `instalar-sway.sh` / `instalar-i3.sh` | Instaladores/atalhos para Sway e i3 |
-| `atualizar-dotfiles.sh` | Atualiza repo/pacotes e aplica configs (com ou sem `--apply`) |
-| `dot` | Comando rápido de update (pull + pacotes faltantes, sem aplicar configs) |
+| `install.sh` | Instalação completa (Hyprland por padrão; `--desktop sway` delega para `dot apply`) |
+| `dot` | Comando único de manutenção: `update`, `check`, `apply`, `publish` |
+| `instalar-i3.sh` | Instalador separado do perfil mínimo i3/X11 |
 | `packages/*.txt` | Programas instalados pelo pacman (`desktop`, `sway`, `neovim`) |
-| `lib/steps.sh` | Status, logs e backup dos dotfiles |
-| `lib/integration.sh` | Nordic, associações de arquivos, miniaturas e GTK |
-| `dotfiles/hypr/modules/` | Aparência, atalhos, entrada e início da sessão (Hyprland) |
-| `dotfiles/sway/` | Configuração da sessão Sway |
-| `dotfiles/hypr/themes/` | Paleta base e cores ANSI |
+| `lib/` | Etapas da instalação (pacotes, dotfiles, SDDM, integração, etc.) |
+| `dotfiles/` | Configurações versionadas (Hyprland, Sway, Waybar, Rofi, Kitty, Fish, etc.) |
 | `tools/sync-configs.py` | Coleta/aplica dotfiles e calcula pacotes por sessão |
+| `system/` | Configurações de sistema (ex.: keyd) |
 | `tests/` | Regressões e instalação simulada |
 
 Após alterar os arquivos, rode os testes, revise `git diff` e faça o commit. Confirme na sessão real o recurso alterado antes de reproduzir a instalação em outra máquina.
 
-## Atualização rápida (`dot update`)
+## Comando `dot` (atualização e sync)
 
-O repo inclui o comando `dot` para manter a instalação atualizada sem mexer nas suas configs locais.
+O repo tem um único comando de manutenção: `dot`.
 
 ```bash
-dot update
+dot update                 # pull + instala pacotes faltantes (sem mexer em configs locais)
+dot check                  # prévia do que seria aplicado
+dot apply                  # aplica configs do repo (com backup) + instala pacotes faltantes
+dot apply --desktop sway   # aplica para Sway
 ```
 
-O que ele faz:
+### `dot update` (seguro / dia a dia)
 
 - dá `git pull --ff-only` no repositório (branch atual/remoto configurado);
-- detecta pacotes faltantes declarados pelo repo (`packages/*.txt`, conforme a sessão detectada: Hyprland/Sway/auto);
+- detecta pacotes faltantes declarados pelo repo (`packages/*.txt`, conforme a sessão: Hyprland/Sway/auto);
 - instala apenas o que falta com `sudo pacman -Syu --needed -- <pacotes>`;
-- atualiza o próprio comando em `~/.local/bin/dot` (quando o clone local tem o script).
+- atualiza o próprio comando em `~/.local/bin/dot`.
 
-O que ele **não** faz:
+**Não** aplica configs locais (`~/.config`, `~/.local/share`) e não sobrescreve ajustes da máquina.
 
-- não aplica `sync-configs.py apply`;
-- não copia/substitui dotfiles em `~/.config` nem `~/.local/share`;
-- não sobrescreve ajustes locais (teclado/monitores, temas gerados localmente, etc.).
+### `dot apply` (sync de configs, com backup)
 
-Isso torna o `dot update` seguro para usar como “update do dotfiles” no dia a dia. Para sincronizar configs do repo para a máquina (com backup), use o fluxo de `atualizar-dotfiles.sh --apply` descrito abaixo.
+- instala pacotes faltantes;
+- aplica configs do repo na máquina (monta staging, valida Sway quando aplicável, faz backup em `~/.local/state/rice-arch/atualizacao-XXXXXX`);
+- preserva arquivos locais marcados como locais (ex.: `hypr/modules/input.lua`, `hypr/modules/monitors.local.lua`, `sway/local.conf`, `sway/config.d/input.conf`).
+
+Use `dot check` antes para ver a prévia.
 
 ### Como fazer funcionar em um PC que está algumas versões atrás
 
-Se esse PC ainda não tem o comando `dot` instalado, faça um pull manual uma vez e rode o instalador (ou instale o script):
-
-```bash
-cd ~/ArchHypr_Dotfiles
-git pull --ff-only
-bash install.sh
-```
-
-Alternativa (sem rodar o instalador completo), apenas para habilitar o comando:
+Se esse PC ainda não tem o comando `dot` instalado, faça um bootstrap manual uma vez (não mexe nas configs locais):
 
 ```bash
 cd ~/ArchHypr_Dotfiles
@@ -344,14 +338,13 @@ mkdir -p ~/.config/fish/functions
 install -m 644 ./dotfiles/fish/functions/dot.fish ~/.config/fish/functions/dot.fish
 ```
 
-Depois disso, abra um novo terminal (ou `exec fish`) e use:
+Depois abra um novo terminal (ou `exec fish`) e use:
 
 ```bash
 dot update
 ```
 
 Observações:
-
 - `~/.local/bin` precisa estar no `PATH` (o script avisa se não estiver).
 - se o clone não estiver em `~/ArchHypr_Dotfiles`, defina `DOTFILES_REPO=/caminho/do/clone`.
 - se houver mudanças locais no clone, o `dot update` não força merge: ele tenta fast-forward e falha com a mensagem do Git se não for possível.
@@ -362,12 +355,8 @@ Este fluxo é para **publicar/aplicar configurações** (dotfiles) entre máquin
 
 ### Publicar (máquina de origem)
 
-No computador com as alterações, execute a prévia e publique por SSH.
-
 ```bash
-cd ~/ArchHypr_Dotfiles
-bash publicar-dotfiles.sh
-bash publicar-dotfiles.sh --publish
+dot publish
 ```
 
 O publicador coleta as configurações do Hyprland e do Sway presentes na máquina,
@@ -379,38 +368,19 @@ O helper `tools/configurar-ark.py` recria o desktop do Ark, Qt e KDE na máquina
 
 ### Aplicar (outra máquina)
 
-Na outra máquina, baixe a main e aplique (com backup automático).
-
 ```bash
-cd ~/ArchHypr_Dotfiles
-bash atualizar-dotfiles.sh
-bash atualizar-dotfiles.sh --apply
+dot check    # prévia
+dot apply    # aplica com backup
 ```
 
-- sem `--apply`: apenas prévia (mostra o que mudaria/instalaria).
-- com `--apply`: instala pacotes faltantes e aplica configs.
-
-A detecção automática (`--desktop auto`) atualiza as sessões que já têm arquivos de configuração.
-Para instalar o Sway pela primeira vez na outra máquina, use:
+A detecção automática (`--desktop auto`, padrão) atualiza as sessões que já têm arquivos de configuração.
+Para instalar o Sway pela primeira vez na outra máquina:
 
 ```bash
-bash atualizar-dotfiles.sh --desktop sway --apply
+dot apply --desktop sway
 ```
 
-Esse comando instala os pacotes do Sway e do Ark e configura a sessão.
-Para aplicar a configuração do clone atual, antes de publicar, use
-`bash atualizar-dotfiles.sh --local --apply`.
-Os arquivos são montados numa pasta temporária. Com Sway selecionado,
-o instalador executa `sway --validate` antes de publicar a configuração.
-Os arquivos substituídos e as configurações Qt/KDE ficam em
-`~/.local/state/rice-arch/atualizacao-XXXXXX`.
+Os arquivos são montados numa pasta temporária. Com Sway selecionado, a validação (`sway --validate`) acontece antes de publicar.
+Os arquivos substituídos e as configurações Qt/KDE ficam em `~/.local/state/rice-arch/atualizacao-XXXXXX`.
 
-O helper do Ark gera as cores com base no tema escolhido na máquina.
-Os aplicativos Qt/KDE do usuário podem refletir as mesmas cores.
-Reabra o Ark após atualizar. Reinicie a sessão para carregar scripts que já
-estavam executando em segundo plano.
-
-> Observação: `instalar-sway.sh` é um atalho para `bash atualizar-dotfiles.sh --local --desktop sway --apply`.
-
-O script antigo em `Downloads` contém a implementação anterior. Para usar estes
-recursos, execute os scripts da raiz do clone.
+Reabra o Ark após atualizar. Reinicie a sessão para carregar scripts que já estavam executando em segundo plano.

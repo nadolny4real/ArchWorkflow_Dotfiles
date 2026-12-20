@@ -25,23 +25,38 @@ for package in "${neovim_packages[@]}"; do
     fi
 done
 
-(( $# <= 1 )) || { printf 'Use --help para consultar as opções.\n' >&2; exit 2; }
+desktop=hyprland
+dry_run=false
+while (( $# )); do
+    case "$1" in
+        --dry-run) dry_run=true ;;
+        --desktop)
+            shift
+            desktop=${1:?Use hyprland ou sway} ;;
+        --help)
+            printf 'Uso: bash install.sh [--dry-run] [--desktop hyprland|sway]\n'
+            printf '  hyprland (padrão): instalação completa do rice Hyprland + SDDM\n'
+            printf '  sway: instala pacotes do Sway e aplica configs do repo (atalho para dot apply)\n'
+            exit 0 ;;
+        *) printf 'Opção desconhecida. Consulte --help.\n' >&2; exit 2 ;;
+    esac
+    shift
+done
 
-case "${1:-}" in
-    --dry-run)
-        printf 'Pacotes planejados:\n'
-        printf '  %s\n' "${packages[@]}"
-        printf 'Flatpak: app.ytmdesktop.ytmdesktop\nNeovim: %s → %s/nvim\n' "$neovim_url" "$config_dir"
-        printf 'Dotfiles: %s/hypr (Lua, inatividade e filtro noturno)\n' "$config_dir"
-        printf 'Nordic: clonar tema GTK3 via HTTPS\n'
-        printf 'Wallpapers: %s → %s\n' "$wallpaper_url" "$wallpaper_dir"
-        exit 0 ;;
-    --help)
-        printf 'Uso: bash install.sh [--dry-run]\n'
-        exit 0 ;;
-    '') ;;
-    *) printf 'Opção desconhecida. Consulte --help.\n' >&2; exit 2 ;;
-esac
+if [[ "$desktop" == "sway" ]]; then
+    exec bash "$project_dir/dot" apply --desktop sway
+fi
+[[ "$desktop" == "hyprland" ]] || { printf 'Desktop inválido: %s\n' "$desktop" >&2; exit 2; }
+
+if $dry_run; then
+    printf 'Pacotes planejados:\n'
+    printf '  %s\n' "${packages[@]}"
+    printf 'Flatpak: app.ytmdesktop.ytmdesktop\nNeovim: %s → %s/nvim\n' "$neovim_url" "$config_dir"
+    printf 'Dotfiles: %s/hypr (Lua, inatividade e filtro noturno)\n' "$config_dir"
+    printf 'Nordic: clonar tema GTK3 via HTTPS\n'
+    printf 'Wallpapers: %s → %s\n' "$wallpaper_url" "$wallpaper_dir"
+    exit 0
+fi
 
 if (( EUID == 0 )) || ! command -v pacman >/dev/null; then
     printf 'Execute como usuário comum em um Arch com pacman.\n' >&2
