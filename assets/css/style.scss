@@ -71,11 +71,11 @@
   height: auto;
 }
 
-/* Evita duplicar no site o título/screenshot que já aparecem no banner
-   (eles continuam no README para o GitHub). */
-.main-content > h1:first-child {
+/* Na home do site, evita duplicar título/screenshot (já aparecem no banner).
+   No GitHub o README continua normal. */
+.main-content.home > h1:first-child {
   display: none;
 }
-.main-content > h1:first-child + p > img:first-child {
+.main-content.home > h1:first-child + p > img:first-child {
   display: none;
 }
