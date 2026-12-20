@@ -1,7 +1,8 @@
 ---
 layout: default
 title: Sway — ArchHypr Dotfiles
-description: Guia de instalação e personalização da sessão Sway
+description: Guia da sessão Sway
+permalink: /SWAY.md
 ---
 
 # Sway no ArchHypr_Dotfiles

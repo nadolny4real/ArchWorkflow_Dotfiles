@@ -1,7 +1,8 @@
 ---
 layout: default
 title: Revisão — ArchHypr Dotfiles
-description: Relatório de revisão automatizada e limitações
+description: Relatório de revisão
+permalink: /REVISAO.md
 ---
 
 # Auditoria de portabilidade — 7 de novembro de 2026

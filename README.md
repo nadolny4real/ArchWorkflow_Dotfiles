@@ -1,9 +1,3 @@
----
-layout: default
-title: ArchHypr Dotfiles
-description: Rice para Arch Linux com Hyprland, Sway e i3
----
-
 # ArchHypr Dotfiles
 
 Rice para **Arch Linux x86_64** com foco em **Hyprland** (sessão principal), suporte a **Sway** e um perfil mínimo de **i3 (X11)**.  
