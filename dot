@@ -196,7 +196,7 @@ cmd_publish() {
     local remote branch
     branch=$(git -C "$repo" branch --show-current)
     [[ "$branch" == "main" ]] || die "use a branch main."
-    remote=${DOTFILES_REMOTE:-git@github.com:NadolnyJoao/ArchHypr_Dotfiles.git}
+    remote=${DOTFILES_REMOTE:-git@github.com:nadolny4real/ArchHypr_Dotfiles.git}
     git -C "$repo" fetch --no-tags "$remote" refs/heads/main
     if ! git -C "$repo" merge-base --is-ancestor FETCH_HEAD HEAD; then
         die "integre a main remota com 'git rebase FETCH_HEAD' e rode novamente."

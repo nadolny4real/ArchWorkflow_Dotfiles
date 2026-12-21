@@ -14,9 +14,9 @@ source "$project_dir/lib/extras.sh"
 
 config_dir=${XDG_CONFIG_HOME:-$HOME/.config}
 state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/rice-arch
-wallpaper_url=https://github.com/NadolnyJoao/Wallpapers_Pack.git
+wallpaper_url=https://github.com/nadolny4real/Wallpapers_Pack.git
 wallpaper_dir=${XDG_DATA_HOME:-$HOME/.local/share}/rice-arch/Wallpapers_Pack
-neovim_url=https://github.com/NadolnyJoao/Neovim-IDE.git
+neovim_url=https://github.com/nadolny4real/Neovim-IDE.git
 mapfile -t neovim_packages < "$project_dir/packages/neovim.txt" || exit 1
 mapfile -t packages < "$project_dir/packages/desktop.txt" || exit 1
 for package in "${neovim_packages[@]}"; do
