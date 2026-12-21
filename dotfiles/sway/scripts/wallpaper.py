@@ -39,30 +39,9 @@ def pcmanfm_desktop_managed():
 
 def set_bg_solid(color):
     # Avoid spawning swaybg when pcmanfm-qt desktop is managing the desktop.
+    # Do not overwrite pcmanfm's own wallpaper config; just prevent swaybg conflict.
     if pcmanfm_desktop_managed():
         subprocess.run(["killall", "swaybg"], capture_output=True)
-        conf = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "pcmanfm-qt/desktop.conf"
-        conf.parent.mkdir(parents=True, exist_ok=True)
-        if conf.exists():
-            txt = conf.read_text()
-        else:
-            txt = "[Desktop]\nDesktopFolder=" + str(Path.home() / "Área de trabalho") + "\n"
-        import re as _re
-        if "BgColor=" in txt:
-            txt = _re.sub(r"BgColor=.*", f"BgColor={color}", txt)
-        else:
-            txt += f"\nBgColor={color}\n"
-        if "WallpaperMode=" in txt:
-            txt = _re.sub(r"WallpaperMode=.*", "WallpaperMode=color", txt)
-        else:
-            txt += "WallpaperMode=color\n"
-        if "Wallpaper=" in txt:
-            txt = _re.sub(r"Wallpaper=.*", "Wallpaper=", txt)
-        else:
-            txt += "Wallpaper=\n"
-        conf.write_text(txt)
-        # Best-effort apply to running desktop (if any). Config is the source of truth.
-        subprocess.run(["pcmanfm-qt", "--set-wallpaper", "", "--wallpaper-mode=color"], capture_output=True)
         return
     command(f"output * bg {color} solid_color")
 
