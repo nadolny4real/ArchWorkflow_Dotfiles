@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Comando de conveniência do ArchHypr Dotfiles.
+# Comando de conveniência do dotctl.
 # Uso: dot <comando> [opções]
 set -euo pipefail
 
-repo_default="$HOME/ArchHypr_Dotfiles"
+repo_default="$HOME/dotctl"
 repo="${DOTFILES_REPO:-$repo_default}"
 
 usage() {
@@ -44,7 +44,7 @@ resolve_repo() {
         repo="$self"
         return 0
     fi
-    [[ -d "$repo/.git" ]] || die "repositório não encontrado em $repo (defina DOTFILES_REPO ou clone em ~/ArchHypr_Dotfiles)."
+    [[ -d "$repo/.git" ]] || die "repositório não encontrado em $repo (defina DOTFILES_REPO ou clone em ~/dotctl)."
 }
 
 require_user() {
@@ -196,7 +196,7 @@ cmd_publish() {
     local remote branch
     branch=$(git -C "$repo" branch --show-current)
     [[ "$branch" == "main" ]] || die "use a branch main."
-    remote=${DOTFILES_REMOTE:-git@github.com:nadolny4real/ArchHypr_Dotfiles.git}
+    remote=${DOTFILES_REMOTE:-git@github.com:nadolny4real/dotctl.git}
     git -C "$repo" fetch --no-tags "$remote" refs/heads/main
     if ! git -C "$repo" merge-base --is-ancestor FETCH_HEAD HEAD; then
         die "integre a main remota com 'git rebase FETCH_HEAD' e rode novamente."
