@@ -37,6 +37,22 @@ log() { printf '==> %s\n' "$*"; }
 warn() { printf 'Aviso: %s\n' "$*" >&2; }
 die() { printf 'Erro: %s\n' "$*" >&2; exit 1; }
 
+# `trap ... RETURN` é global no bash e dispara a cada `return` de função:
+# referenciava `work` fora de escopo no retorno de cmd_check (set -u) e
+# apagava o temporário cedo demais após o primeiro log. Acumula no array e
+# limpa tudo uma única vez no EXIT.
+tmp_dirs=()
+cleanup_tmp_dirs() {
+    if (( ${#tmp_dirs[@]} == 0 )); then
+        return 0
+    fi
+    local dir
+    for dir in "${tmp_dirs[@]}"; do
+        rm -rf -- "$dir"
+    done
+}
+trap cleanup_tmp_dirs EXIT
+
 resolve_repo() {
     local self
     self=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P 2>/dev/null) || true
@@ -76,7 +92,7 @@ install_missing_packages() {
     local desktop=$1
     local work
     work=$(mktemp -d)
-    trap 'rm -rf -- "$work"' RETURN
+    tmp_dirs+=("$work")
     python3 "$repo/tools/sync-configs.py" packages --desktop "$desktop" > "$work/packages"
     pacman -Qq > "$work/installed"
     local missing=() package
@@ -176,7 +192,7 @@ install_missing_packages_preview() {
     local desktop=$1
     local work
     work=$(mktemp -d)
-    trap 'rm -rf -- "$work"' RETURN
+    tmp_dirs+=("$work")
     python3 "$repo/tools/sync-configs.py" packages --desktop "$desktop" > "$work/packages"
     pacman -Qq > "$work/installed"
     local package found=0
