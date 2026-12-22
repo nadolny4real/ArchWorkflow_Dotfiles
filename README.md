@@ -34,16 +34,17 @@ Instala dotfiles, pacotes e configura o **SDDM Astronaut** (tema Japanese Aesthe
 | **Hyprland** | Principal (fluxo completo) | `bash install.sh` | Requer Hyprland 0.57+ (Lua). Inclui Waybar, Rofi, Kitty, SwayNC, Hyprlock/idle/sunset, tema, wallpapers e SDDM. |
 | **Sway** | Suportado (config versionada + sync) | `bash install.sh --desktop sway` ou `dot apply --desktop sway` | Usa `packages/sway.txt` + `neovim.txt`, valida com `sway --validate` antes de aplicar. Preserva configs locais de teclado/monitor. |
 | **i3 (X11)** | Perfil mínimo/alternativo | `bash tools/instalar-i3.sh` | Sem compositor/blur/animações/wallpaper; i3bar+i3status, dunst, clipmenu, i3lock, xss-lock, maim. |
+| **Terminus** (opcional) | Projeto complementar (sessão TUI) | `scripts/setup.sh` no [repo Terminus](https://github.com/nadolny4real/Terminus----terminal-focused-session-for-arch) | Sessão de terminal puro (`cage` + `kitty` + `tmux` + fish, com stack TUI/CLI); instala camadas próprias e cria a entrada **Terminal Focus** no SDDM sem sobrescrever as configs do `dotctl`. |
 
 O comando `dot` detecta a sessão alvo (`--desktop auto|hyprland|sway|both`) para selecionar os pacotes/configs corretos.
 
 A revisão automatizada cobre instalação limpa e reexecução com comandos simulados. A validação de login pelo SDDM, renderização, teclas físicas e desbloqueio precisa ser feita numa sessão Arch real. Veja o relatório em [REVISAO.md](REVISAO.md).
 
-### Sessão opcional: Terminal Focus (Terminus)
+### Sessão opcional: Terminus (Terminal Focus)
 
-O [Terminus — Terminal Focus para Arch Linux](https://github.com/nadolny4real/Terminus----terminal-focused-session-for-arch) é um projeto complementar: uma sessão de terminal puro (`cage` + `kitty` + `tmux` + fish, com stack TUI/CLI para estudos e programação) que convive com o desktop configurado pelo `dotctl`. Ele não sobrescreve `kitty.conf`, `colors.conf`, `rice-arch.fish`, `keyd` nem as configurações do Neovim-IDE; instala suas próprias camadas e cria a entrada **Terminal Focus** no SDDM.
+O [Terminus — Terminal Focus para Arch Linux](https://github.com/nadolny4real/Terminus----terminal-focused-session-for-arch) é um projeto complementar: uma sessão de terminal puro (`cage` + `kitty` + `tmux` + fish, com stack TUI/CLI para estudos e programação) que convive com o desktop configurado pelo `dotctl`. Ele não sobrescreve `kitty.conf`, `colors.conf`, `rice-arch.fish`, `keyd` nem as configurações do Neovim-IDE: usa camadas próprias (incluindo a logo Terminus como fundo do kitty, `tmux.conf`, `elinks`, Yazi e wrappers do fish), instala suas ferramentas e cria a entrada **Terminal Focus** no SDDM.
 
-Para fundir a sessão ao ambiente já configurado, instale lado a lado:
+O Terminus usa o mesmo Arch com SDDM e pressupõe o `dotctl` e o Neovim-IDE já instalados; `terminal-browser` e Nerd Fonts também são instalados à parte. Para fundir a sessão ao ambiente já configurado, instale lado a lado:
 
 ```bash
 git clone git@github.com:nadolny4real/Terminus----terminal-focused-session-for-arch.git ~/PROJETOS/terminal-focus-session
