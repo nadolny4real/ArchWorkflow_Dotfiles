@@ -39,6 +39,21 @@ O comando `dot` detecta a sessão alvo (`--desktop auto|hyprland|sway|both`) par
 
 A revisão automatizada cobre instalação limpa e reexecução com comandos simulados. A validação de login pelo SDDM, renderização, teclas físicas e desbloqueio precisa ser feita numa sessão Arch real. Veja o relatório em [REVISAO.md](REVISAO.md).
 
+### Sessão opcional: Terminal Focus (Terminus)
+
+O [Terminus — Terminal Focus para Arch Linux](https://github.com/nadolny4real/Terminus----terminal-focused-session-for-arch) é um projeto complementar: uma sessão de terminal puro (`cage` + `kitty` + `tmux` + fish, com stack TUI/CLI para estudos e programação) que convive com o desktop configurado pelo `dotctl`. Ele não sobrescreve `kitty.conf`, `colors.conf`, `rice-arch.fish`, `keyd` nem as configurações do Neovim-IDE; instala suas próprias camadas e cria a entrada **Terminal Focus** no SDDM.
+
+Para fundir a sessão ao ambiente já configurado, instale lado a lado:
+
+```bash
+git clone git@github.com:nadolny4real/Terminus----terminal-focused-session-for-arch.git ~/PROJETOS/terminal-focus-session
+cd ~/PROJETOS/terminal-focus-session
+scripts/setup.sh --check   # prévia sem alterações
+scripts/setup.sh           # instala pacotes e implanta as configs próprias
+```
+
+Depois faça logout e escolha **Terminal Focus** no SDDM; a sessão **Hyprland** continua disponível. Para uma integração nativa ao fluxo do `dotctl`, o caminho é transformar o Terminus em um perfil opcional do `install.sh`/`dot apply` (ex.: `--desktop terminal-focus`), chamando o `scripts/setup.sh` do projeto complementar e preservando as configs do desktop principal. Até lá, a instalação lado a lado é o modo suportado.
+
 ---
 
 ## Antes de começar
