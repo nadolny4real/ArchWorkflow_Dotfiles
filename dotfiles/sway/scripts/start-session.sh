@@ -14,6 +14,7 @@ trap cleanup EXIT
 trap 'exit 0' TERM INT
 
 # Registre apenas os processos iniciados por esta sessão.
+bash "${RICE_REPO:-$HOME/ArchHypr_Dotfiles}/tools/desktop-helper.sh"
 bash "$root/scripts/gtk-theme.sh" "$(cat "$root/current-theme")"
 if ! pgrep -u "$UID" -x swaync >/dev/null; then
     swaync & pids+=("$!")
