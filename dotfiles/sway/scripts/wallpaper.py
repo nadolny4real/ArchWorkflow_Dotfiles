@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""Fundo preto por padrão. Menu e fila por tema com avanço e retrocesso."""
+"""Wallpaper fixo escolhido em todo o pacote, sem rotação automática."""
 import fcntl
 import json
 import os
 from pathlib import Path
-import random
 import shutil
 import subprocess
 import sys
-import time
 
 ROOT = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "sway"
 PACK = Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))) / "rice-arch/Wallpapers_Pack/wallpapers"
 RUNTIME = Path(os.environ["XDG_RUNTIME_DIR"]) / f"rice-sway-{os.environ['WAYLAND_DISPLAY']}"
 RUNTIME.mkdir(mode=0o700, exist_ok=True)
-STATE = RUNTIME / "wallpapers.json"
+STATE = ROOT / "wallpaper"
+EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp")
 
 
 def command(text):
@@ -71,89 +70,88 @@ def set_bg_image(path):
     command(f"output * bg {json.dumps(path)} fill")
 
 
-def theme_and_images():
-    theme = (ROOT / "current-theme").read_text().strip()
-    if theme not in ("nord", "gruvbox", "catppuccin", "solitude"):
-        raise ValueError("Tema inválido")
-    folder = PACK / theme
-    images = sorted(str(p) for p in folder.glob("*") if p.is_file() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"))
-    return theme, images
+def all_images():
+    return sorted(
+        str(path)
+        for path in PACK.rglob("*")
+        if path.is_file() and path.suffix.lower() in EXTENSIONS
+    )
 
 
-def change(action, selected=None, selected_theme=None):
+def saved_wallpaper():
+    return STATE.read_text().strip() if STATE.is_file() else None
+
+
+def save(path):
+    temporary = STATE.with_name(STATE.name + ".next")
+    temporary.write_text(path + "\n")
+    temporary.replace(STATE)
+
+
+def change(action, selected=None):
     with (RUNTIME / "wallpapers.lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        state = json.loads(STATE.read_text()) if STATE.exists() else {"enabled": False, "themes": {}}
         if action == "--disable":
             set_bg_solid("#000000")
-            state["enabled"] = False
-        else:
-            if action == "auto" and not state["enabled"]:
-                return
-            theme, images = theme_and_images()
-            if selected_theme is not None and selected_theme != theme:
-                raise ValueError("O tema mudou enquanto o menu estava aberto")
-            if not images:
-                subprocess.run(["notify-send", "Wallpapers", f"Nenhuma imagem em {PACK / theme}"])
-                return
-            queue = state["themes"].get(theme, {"order": [], "current": None})
-            order = [p for p in queue["order"] if p in images]
-            fresh = [p for p in images if p not in order]
-            random.shuffle(fresh)
-            order.extend(fresh)
-            current = order.index(queue["current"]) if queue["current"] in order else -1
-            if selected is not None:
-                index = order.index(selected)
-            elif action == "--enable":
-                index = max(0, current)
-            elif action == "prev":
-                index = (max(0, current) - 1) % len(order)
+            STATE.unlink(missing_ok=True)
+            return
+        images = all_images()
+        if action == "apply":
+            target = saved_wallpaper()
+            if target not in images:
+                target = None
+            if target is None:
+                set_bg_solid("#000000")
             else:
-                index = (current + 1) % len(order)
-            # Um caminho enviado por IPC é escapado como string JSON.
-            set_bg_image(order[index])
-            state["themes"][theme] = {"order": order, "current": order[index]}
-            state["enabled"] = True
-        temporary = STATE.with_suffix(".next")
-        temporary.write_text(json.dumps(state))
-        temporary.replace(STATE)
+                set_bg_image(target)
+            return
+        if not images:
+            subprocess.run(["notify-send", "Wallpapers", f"Nenhuma imagem em {PACK}"])
+            return
+        if selected is not None:
+            if selected not in images:
+                raise ValueError("O wallpaper selecionado não está mais disponível")
+            index = images.index(selected)
+        else:
+            current = saved_wallpaper()
+            cursor = images.index(current) if current in images else -1
+            if action == "prev":
+                index = (max(0, cursor) - 1) % len(images)
+            else:
+                index = (cursor + 1) % len(images)
+        # Um caminho enviado por IPC é escapado como string JSON.
+        set_bg_image(images[index])
+        save(images[index])
+
+
+def menu():
+    images = all_images()
+    if not images:
+        subprocess.run(["notify-send", "Wallpapers", f"Nenhuma imagem em {PACK}"])
+        return
+    rows = []
+    for path in images:
+        label = str(Path(path).relative_to(PACK))
+        label = "".join(" " if ord(c) < 32 else c for c in label)
+        icon = f"\0icon\x1f{path}" if "\n" not in path and "\x1f" not in path else ""
+        rows.append(label + icon + "\n")
+    result = subprocess.run(["rofi", "-config", str(ROOT / "rofi/config.rasi"), "-dmenu",
+                             "-i", "-no-custom", "-show-icons", "-format", "i", "-p", "Wallpaper",
+                             "-theme-str", "element-icon { size: 96px; } listview { lines: 5; }"],
+                            input="".join(rows), capture_output=True, text=True)
+    if result.returncode:
+        return
+    change("select", images[int(result.stdout.strip())])
 
 
 def main():
     action = sys.argv[1] if len(sys.argv) > 1 else "menu"
     if action == "menu":
-        theme, images = theme_and_images()
-        if not images:
-            subprocess.run(["notify-send", "Wallpapers", f"Nenhuma imagem em {PACK / theme}"])
-            return
-        rows = []
-        for path in images:
-            label = "".join(" " if ord(c) < 32 else c for c in Path(path).name)
-            icon = f"\0icon\x1f{path}" if "\n" not in path and "\x1f" not in path else ""
-            rows.append(label + icon + "\n")
-        result = subprocess.run(["rofi", "-config", str(ROOT / "rofi/config.rasi"), "-dmenu",
-                                 "-i", "-no-custom", "-show-icons", "-format", "i", "-p", "Wallpaper",
-                                 "-theme-str", "element-icon { size: 96px; } listview { lines: 5; }"],
-                                input="".join(rows), capture_output=True, text=True)
-        if result.returncode:
-            return
-        change("select", images[int(result.stdout.strip())], theme)
-    elif action == "loop":
-        with (RUNTIME / "rotation.lock").open("w") as lock:
-            try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                return
-            while True:
-                time.sleep(3600)
-                try:
-                    change("auto")
-                except subprocess.CalledProcessError:
-                    return
-    elif action in ("next", "prev", "--enable", "--disable"):
+        menu()
+    elif action in ("next", "prev", "apply", "--disable"):
         change(action)
     else:
-        sys.exit("Uso: wallpaper.py [menu|next|prev|--enable|--disable|loop]")
+        sys.exit("Uso: wallpaper.py [menu|next|prev|apply|--disable]")
 
 
 if __name__ == "__main__":

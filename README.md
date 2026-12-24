@@ -159,9 +159,9 @@ bash install.sh --desktop sway
 | `Super + Shift + Enter` | Navegador padrão |
 | `Super + Espaço` | Aplicativos no Rofi |
 | `Super + Shift + Espaço` | Escolher tema |
-| `Super + Shift + W` | Escolher wallpaper no Rofi (com miniaturas) |
-| `Super + .` | Próximo wallpaper na fila |
-| `Super + ,` | Wallpaper anterior na fila |
+| `Super + Shift + W` | Escolher wallpaper fixo no Rofi (com miniaturas) |
+| `Super + .` | Próximo wallpaper (também fica fixo) |
+| `Super + ,` | Wallpaper anterior (também fica fixo) |
 | `Super + Shift + S` | Captura de região para a área de transferência |
 | `Super + L` | Bloquear a sessão |
 | `Super + setas` | Mudar foco |
@@ -195,9 +195,9 @@ Os caminhos abaixo assumem as variáveis XDG padrão.
 
 Edite o arquivo correspondente em `dotfiles/` para levar uma mudança às próximas instalações. O instalador faz backup dos dotfiles que substituir. Ele preserva um clone existente do Neovim-IDE com a mesma URL (incluindo edições locais). Para atualizar clones existentes de wallpapers ou Neovim, revise as mudanças locais e use Git dentro de cada clone.
 
-### Wallpapers por tema
+### Wallpaper fixo
 
-Organize as imagens assim (nomes das pastas em minúsculas):
+O wallpaper não muda sozinho e não depende do tema ativo. Todas as imagens (`png`, `jpg`, `jpeg`, `webp`) em `~/.local/share/rice-arch/Wallpapers_Pack/wallpapers/` — raiz e subpastas — aparecem no menu:
 
 ```text
 ~/.local/share/rice-arch/Wallpapers_Pack/wallpapers/
@@ -208,11 +208,9 @@ Organize as imagens assim (nomes das pastas em minúsculas):
 └── solitude/
 ```
 
-- A fila de cada tema começa embaralhada com as imagens da sua pasta (`png`, `jpg`, `jpeg`, `webp`).
-- Se a pasta do tema estiver vazia/ausente, a fila usa as imagens da raiz de `wallpapers/`.
-- O menu de wallpapers lista apenas as imagens da pasta do tema atual.
-- `Super + .` / `Super + ,` percorrem a fila; a rotação automática também avança nela.
-- Cada tema mantém sua própria posição durante a sessão.
+- `Super + Shift + W` escolhe um wallpaper fixo; o caminho fica salvo em `~/.config/hypr/wallpaper` (Hyprland) ou `~/.config/sway/wallpaper` (Sway) e é reaplicado no login.
+- `Super + .` / `Super + ,` percorrem manualmente a lista completa e também fixam a imagem escolhida.
+- Trocar o tema (`Super + Shift + Espaço`) altera apenas as cores, nunca o wallpaper.
 
 Para atualizar apenas a integração de wallpapers numa máquina já instalada (a partir do repo):
 
@@ -223,7 +221,7 @@ cp -a "$config/scripts/theme.sh" "$config/scripts/wallpaper.sh" "$backup/"
 install -m 755 dotfiles/hypr/scripts/{theme,wallpaper}.sh "$config/scripts/"
 ```
 
-Encerre a sessão e entre novamente para reiniciar o processo de rotação com o script atualizado.
+Se houver um processo antigo de rotação em execução, encerre-o; para Sway, atualize também `~/.config/sway/scripts/wallpaper.py` e `~/.config/sway/scripts/start-session.sh` (ou execute `dot apply --desktop sway`).
 
 ### Monitores opcionais (Hyprland)
 
@@ -389,7 +387,7 @@ O SDDM lê `/usr/lib/sddm/sddm.conf.d`, depois `/etc/sddm.conf.d` e por último 
 | Pacman falhou | Leia `atualizacao.log` e o log do pacote; resolva rede/mirrors/transação pendente. |
 | Download falhou | Confira o log de clone e a conexão (dependentes aparecem como puladas). |
 | SDDM com cores/fundo incorretos | `sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/rice-arch-astronaut/` |
-| Falta de wallpaper | `bash ~/.config/hypr/scripts/wallpaper.sh next` e `hyprctl hyprpaper listactive` |
+| Falta de wallpaper | `bash ~/.config/hypr/scripts/wallpaper.sh apply` e `hyprctl hyprpaper listactive` |
 | Tema GTK antigo em janela aberta | Feche e reabra o app; confira `gsettings get org.gnome.desktop.interface gtk-theme` |
 | Sem miniaturas no Thunar | Confira `thunar-miniaturas` no relatório e as preferências do Thunar. |
 | Arquivo de código não abre no Neovim | `xdg-mime query default text/x-lua` e `kitty nvim -- caminho/do/arquivo.lua` |

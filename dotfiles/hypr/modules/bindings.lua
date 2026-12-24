@@ -74,7 +74,7 @@ command(
 	"Capturar região"
 )
 
--- Menu com miniaturas e navegação direta pela fila.
+-- Wallpaper fixo: menu com miniaturas e navegação manual por todo o pacote.
 local wallpaper_script = [[bash "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/wallpaper.sh" ]]
 command("SUPER + SHIFT + W", wallpaper_script .. "menu", "Escolher wallpaper")
 command("SUPER + period", wallpaper_script .. "next", "Próximo wallpaper")

@@ -61,11 +61,6 @@ if [[ ${2:-} != --offline ]]; then
     if ! bash "$config/hypr/scripts/gtk-theme.sh" "$theme"; then
         printf "Não foi possível aplicar o tema GTK.\n" >&2
     fi
-    # Libera a paleta antes de pedir à rotação que leia o tema publicado.
-    flock -u 9
-    if ! bash "$config/hypr/scripts/wallpaper.sh" next; then
-        printf 'Não foi possível aplicar o wallpaper do tema.\n' >&2
-    fi
     hyprctl reload
     if pgrep -u "$UID" -x swaync >/dev/null; then swaync-client --reload-css; fi
     if pgrep -u "$UID" -x kitty >/dev/null; then pkill -USR1 -u "$UID" -x kitty; fi

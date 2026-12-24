@@ -37,6 +37,8 @@
     "interval": 30,
     "signal": 8,
     "format": "  {}",
+    "on-click": "bash \"${XDG_CONFIG_HOME:-$HOME/.config}/sway/waybar/scripts/ddc-brightness.sh\" cycle; pkill -RTMIN+8 waybar",
+    "on-click-right": "bash \"${XDG_CONFIG_HOME:-$HOME/.config}/sway/waybar/scripts/ddc-brightness.sh\" set 100; pkill -RTMIN+8 waybar",
     "on-scroll-up": "bash \"${XDG_CONFIG_HOME:-$HOME/.config}/sway/waybar/scripts/ddc-brightness.sh\" up; pkill -RTMIN+8 waybar",
     "on-scroll-down": "bash \"${XDG_CONFIG_HOME:-$HOME/.config}/sway/waybar/scripts/ddc-brightness.sh\" down; pkill -RTMIN+8 waybar",
     "tooltip": true

@@ -14,9 +14,9 @@ CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config")))
 DATA = Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share")))
 STATE = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state"))) / "rice-arch"
 GENERATED = {
-    "hypr/current-theme", "hypr/modules/colors.lua", "waybar/colors.css",
+    "hypr/current-theme", "hypr/wallpaper", "hypr/modules/colors.lua", "waybar/colors.css",
     "swaync/colors.css", "rofi/colors.rasi", "kitty/colors.conf",
-    "sway/current-theme", "sway/colors.lua", "sway/config.d/colors.conf",
+    "sway/current-theme", "sway/wallpaper", "sway/colors.lua", "sway/config.d/colors.conf",
     "sway/waybar/colors.css", "sway/rofi/colors.rasi", "sway/kitty/colors.conf",
 }
 LOCAL = {"hypr/modules/input.lua", "hypr/modules/monitors.local.lua",

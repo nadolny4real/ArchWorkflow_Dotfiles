@@ -62,11 +62,13 @@ Super + Shift + Espaço escolhe Nord, Gruvbox, Catppuccin ou Solitude.
 Ark acompanha a paleta escolhida e abre flutuante. As cores Qt/KDE
 podem afetar outros aplicativos do usuário; reabra-os após trocar o tema.
 
-O fundo começa preto. Super + Shift + W abre o seletor do tema;
-Super + ponto/vírgula avança ou retrocede. Os wallpapers vêm de
-`~/.local/share/rice-arch/Wallpapers_Pack/wallpapers/TEMA`.
-A atualização não baixa esse repositório: ele deve existir, por exemplo,
-a partir da instalação original do rice.
+O fundo começa preto até escolher um wallpaper. Super + Shift + W abre o
+seletor com todas as imagens de `~/.local/share/rice-arch/Wallpapers_Pack/wallpapers`
+(raiz e subpastas, sem limitação por tema); Super + ponto/vírgula percorre
+essa mesma lista manualmente. A imagem escolhida fica fixa, salva em
+`~/.config/sway/wallpaper`, reaplicada no login e não alterada pela troca de tema
+nem por rotação automática. A atualização não baixa o pacote de wallpapers:
+ele deve existir, por exemplo, a partir da instalação original do rice.
 
 O bloqueio usa swaylock. Blur, wobble e o relógio do Hyprlock
 não fazem parte dessa configuração do Sway. Gammastep gerencia

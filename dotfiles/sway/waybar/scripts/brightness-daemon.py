@@ -51,11 +51,12 @@ class GammaController:
 
         self.controls = []
         self._sizes = []
+        self.failed = False
         for output in self.outputs:
             control = self.manager.get_gamma_control(output)
             self._sizes.append([None])
             control.dispatcher['gamma_size'] = lambda proxy, size, slot=self._sizes[-1]: slot.__setitem__(0, size)
-            control.dispatcher['failed'] = lambda _proxy: None
+            control.dispatcher['failed'] = lambda _proxy: setattr(self, 'failed', True)
             self.controls.append(control)
         self.display.roundtrip()
         self.gamma_size = next((s[0] for s in self._sizes if s[0]), None)
@@ -90,23 +91,48 @@ class GammaController:
 
 def main():
     CACHE.parent.mkdir(parents=True, exist_ok=True)
-    gc = GammaController()
-    last = None
+    state = {'gc': None}
 
     def cleanup(*_):
-        try:
-            gc.close()
-        finally:
-            sys.exit(0)
+        gc = state['gc']
+        if gc is not None:
+            try:
+                gc.close()
+            except Exception:
+                pass
+        sys.exit(0)
 
     signal.signal(signal.SIGTERM, cleanup)
     signal.signal(signal.SIGINT, cleanup)
 
+    last = None
     while True:
-        val = current()
-        if val != last:
-            gc.apply(val)
-            last = val
+        gc = state['gc']
+        try:
+            if gc is None or gc.failed:
+                if gc is not None:
+                    gc.close()
+                    state['gc'] = None
+                gc = GammaController()
+                state['gc'] = gc
+                last = None
+                print('brightness-daemon: gamma control adquirido', file=sys.stderr, flush=True)
+            val = current()
+            if val != last:
+                gc.apply(val)
+                last = val
+            gc.display.flush()
+            gc.display.dispatch()
+        except Exception as exc:
+            print(f'brightness-daemon: {exc}; reconectando', file=sys.stderr, flush=True)
+            if gc is not None:
+                try:
+                    gc.close()
+                except Exception:
+                    pass
+            state['gc'] = None
+            last = None
+            time.sleep(1)
         time.sleep(POLL)
 
 if __name__ == '__main__':

@@ -4,6 +4,8 @@ hl.on("hyprland.start", function()
         if [ -r "$config/current-theme" ] && [ -r "$config/scripts/gtk-theme.sh" ]; then
             bash "$config/scripts/gtk-theme.sh" "$(cat "$config/current-theme")"
         fi]])
+	hl.exec_cmd("command -v hyprpaper >/dev/null && exec hyprpaper")
+	hl.exec_cmd([[bash "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/wallpaper.sh" apply]])
 
 	hl.exec_cmd("command -v swaync >/dev/null && exec swaync")
 	hl.exec_cmd("command -v swayosd-server >/dev/null && exec swayosd-server")

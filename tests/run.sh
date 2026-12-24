@@ -16,4 +16,5 @@ for test in tests/*.sh; do
     total=$((total + 1))
 done
 python3 tests/configs.py
-printf '\n%s testes Bash e validação Lua/Waybar concluídos.\n' "$total"
+python3 tests/wallpaper-sway.py
+printf '\n%s testes Bash, Sway e validação Lua/Waybar concluídos.\n' "$total"

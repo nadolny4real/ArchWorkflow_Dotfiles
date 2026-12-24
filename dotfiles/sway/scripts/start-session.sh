@@ -29,8 +29,7 @@ waybar -c "$root/waybar/config.jsonc" -s "$root/waybar/style.css" &
 pids+=("$!")
 printf '%s\n' "$!" > "$runtime/waybar.pid"
 bash "$root/scripts/idle.sh" & pids+=("$!")
-python3 "$root/scripts/wallpaper.py" --disable
-python3 "$root/scripts/wallpaper.py" loop & pids+=("$!")
+python3 "$root/scripts/wallpaper.py" apply
 
 # Quando o compositor termina, encerre os processos desta sessão.
 swaymsg -m -t subscribe '["shutdown"]' >/dev/null
