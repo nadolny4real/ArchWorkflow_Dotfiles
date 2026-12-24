@@ -120,6 +120,10 @@ def apply_configs(selected, apply):
             if not is_sway and relative.startswith("hypr/") and "hypr" not in selected:
                 continue
             target = (DATA if relative.startswith(("applications/", "icons/")) else CONFIG) / relative
+            # Posições dos ícones do desktop pertencem ao usuário: só criamos se não existirem.
+            if relative.startswith("pcmanfm-qt/default/desktop-items-") and target.exists():
+                print(f"[LOCAL] {target}")
+                continue
             if relative in LOCAL and target.exists():
                 print(f"[LOCAL] {target}")
                 continue
@@ -206,6 +210,7 @@ def apply_configs(selected, apply):
                 temp.replace(target)
             env = {**os.environ, "RICE_DESKTOP": "sway" if "sway" in selected and (os.environ.get("SWAYSOCK") or "hypr" not in selected) else "hypr"}
             subprocess.run(["python3", str(helper), "--setup"], env=env, check=True)
+            subprocess.run(["bash", str(REPO / "tools/desktop-helper.sh")], env=env, check=False)
         except BaseException:
             for target, snapshot in snapshots.items():
                 if snapshot is None:
